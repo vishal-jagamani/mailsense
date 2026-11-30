@@ -1,13 +1,13 @@
 'use client';
 
 import { AlertCircle } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
+import EmptyState from '@shared/components/EmptyState';
 import { trackUserAction } from '@shared/monitoring';
 import { Button } from '@shared/ui/button';
 import {
     AccountActivityGrid,
-    DashboardEmptyState,
     DashboardHeader,
     DashboardSkeleton,
     EmailVolumeChart,
@@ -17,10 +17,15 @@ import {
 } from '../components';
 import AccountDistributionPieChart from '../components/account-distribution-pie-chart';
 import { useDashboardPage } from '../hooks';
+import { useBreadcrumbStore } from '@shared/store';
 
 const DashboardPage: React.FC = () => {
     const { accounts, states, analytics, setters, actions } = useDashboardPage();
     const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+
+    useEffect(() => {
+        useBreadcrumbStore.setState({ items: [{ title: 'Dashboard', url: '/' }] });
+    }, []);
 
     const handleManualRefresh = async (): Promise<void> => {
         try {
@@ -43,9 +48,7 @@ const DashboardPage: React.FC = () => {
 
     if (!accounts.isLoading && accounts.data.length === 0) {
         return (
-            <div className="h-full w-full overflow-y-auto p-4 pt-0">
-                <DashboardEmptyState />
-            </div>
+            <EmptyState description="Connect your Gmail or Outlook mailbox to automatically generate productivity analytics, email volume trends, and turnaround insights." />
         );
     }
 

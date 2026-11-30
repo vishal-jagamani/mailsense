@@ -9,6 +9,7 @@ const mockSendEmail = jest.fn();
 jest.mock('@config', () => ({
     APP_VERSION: '3.8.0',
     NODE_ENV: 'test',
+    ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
     ALERTING_CONFIG: {
         enabled: true,
         adminAlertEmail: 'admin@mailsense.app',

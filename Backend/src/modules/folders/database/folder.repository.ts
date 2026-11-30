@@ -71,4 +71,9 @@ export class FolderRepository {
     public static async deleteFolderByProviderFolderId(providerFolderId: string): Promise<void> {
         await Folder.deleteOne({ providerFolderId });
     }
+
+    public static async deleteFoldersByAccountId(accountId: string): Promise<number> {
+        const result = await Folder.deleteMany({ accountId });
+        return result.deletedCount ?? 0;
+    }
 }

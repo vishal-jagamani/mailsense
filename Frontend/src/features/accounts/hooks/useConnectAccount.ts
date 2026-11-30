@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 
+import { trackGaEvent } from '@shared/analytics';
 import { useAuthStore } from '@shared/store';
 import { encrypt } from '@shared/utils';
 import { useConnectAccountMutation } from '../api/accounts.mutations';
@@ -17,6 +18,7 @@ export const useConnectAccount = () => {
                     const encryptedUser = encrypt(JSON.stringify(currentUser));
                     const url = `${accountData.url}&state=${encodeURIComponent(encryptedUser)}`;
 
+                    trackGaEvent('account_connected', { provider });
                     window.location.href = url;
                 },
             });

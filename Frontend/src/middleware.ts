@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
 
     const session = await auth0.getSession(request);
 
-    const publicPaths = ['/login', '/get_started', '/auth'];
+    const publicPaths = ['/login', '/get_started', '/auth', '/privacy', '/terms'];
     const isPublicPath = publicPaths.some((path) => request.nextUrl.pathname.startsWith(path));
 
     if (!session?.user && !isPublicPath) {

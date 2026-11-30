@@ -10,6 +10,7 @@ import {
     UpdateAPIResponse,
     UploadAttachmentResponse,
 } from '@mailsense/types';
+import { AccountsHookState } from '@shared/types';
 import React, { Dispatch, SetStateAction } from 'react';
 
 export interface UseEmailActionsOptions {
@@ -52,6 +53,7 @@ export interface UseEmailListStateReturn {
 }
 
 export interface UseInboxPageReturnParams {
+    accounts: AccountsHookState;
     emails: {
         data: PaginatedDataResponse<EmailAttributes> | null;
         fetchEmailsData: () => void;

@@ -9,10 +9,17 @@ export const createHelmetMiddleware = (): RequestHandler => {
         contentSecurityPolicy: {
             directives: {
                 defaultSrc: ['\'self\''],
-                scriptSrc: ['\'self\''],
+                scriptSrc: ['\'self\'', 'https://*.googletagmanager.com', 'https://*.google-analytics.com'],
                 styleSrc: ['\'self\'', '\'unsafe-inline\''],
-                imgSrc: ['\'self\'', 'data:', 'https:'],
-                connectSrc: ['\'self\'', 'https:'],
+                imgSrc: ['\'self\'', 'data:', 'https:', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'],
+                connectSrc: [
+                    '\'self\'',
+                    'https:',
+                    'https://*.google-analytics.com',
+                    'https://*.analytics.google.com',
+                    'https://*.googletagmanager.com',
+                    'https://*.sentry.io',
+                ],
                 fontSrc: ['\'self\'', 'https:', 'data:'],
                 objectSrc: ['\'none\''],
                 mediaSrc: ['\'self\''],

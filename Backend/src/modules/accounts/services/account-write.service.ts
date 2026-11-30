@@ -1,17 +1,24 @@
 import { LOGGER_MODULE } from '@constants';
 import { BadRequestError, ForbiddenError, NotFoundError } from '@errors';
-import { ACCOUNT_SYNC_JOB_TRIGGER_TYPE, UpdateAPIResponse } from '@mailsense/types';
+import { EmailProviderFactory } from '@integrations/email/email.provider.factory.js';
+import { ObjectStorageService } from '@integrations/storage/ObjectStorageService.service.js';
+import { ACCOUNT_PROVIDER, ACCOUNT_SYNC_JOB_TRIGGER_TYPE, UpdateAPIResponse } from '@mailsense/types';
+import { AiJobRepository } from '@modules/ai/database/index.js';
+import { StagedAttachmentRepository } from '@modules/attachments/database/index.js';
+import { DraftRepository } from '@modules/drafts/database/index.js';
 import { EmailRepository } from '@modules/emails/database/index.js';
+import { FolderRepository } from '@modules/folders/database/index.js';
+import { UserSettingsRepository } from '@modules/user/database/index.js';
 import { createLogger } from '@observability';
 import { QueueService, SchedulerService } from '@queue';
-import { AccountRepository } from '../database/index.js';
+import { AccountDocument, AccountRepository, SyncJobRepository } from '../database/index.js';
 import { UpdateAccountSettingsSchema } from '../schema/index.js';
 import { SyncAccountJobResponse, SyncAccountsResponse } from '../types/index.js';
 
 const logger = createLogger(LOGGER_MODULE.ACCOUNT_SERVICE);
 
 export class AccountsWriteService {
-    async deleteAccount(userId: string, accountId: string): Promise<void> {
+    async deleteAccount(userId: string, accountId: string): Promise<number> {
         try {
             const account = await AccountRepository.getAccountById(accountId);
             if (!account) {
@@ -20,7 +27,7 @@ export class AccountsWriteService {
             if (account.userId !== userId) {
                 throw new ForbiddenError('Cannot delete an account belonging to another user');
             }
-            await this.initiateAccountDeletion(accountId);
+            return await this.initiateAccountDeletion(account);
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : String(err);
             logger.error(`Error in AccountsService.deleteAccount: ${errorMessage}`, { error: err });
@@ -28,20 +35,51 @@ export class AccountsWriteService {
         }
     }
 
-    private async initiateAccountDeletion(accountId: string): Promise<void> {
+    private async initiateAccountDeletion(account: AccountDocument): Promise<number> {
+        const accountId = String(account._id);
         try {
-            // Remove repeatable job from scheduler
             await SchedulerService.removeAccountRepeatableJob(accountId);
+            await this.revokeProviderAccessBestEffort(accountId, account.provider);
+            await this.purgeAccountStagedAttachments(accountId);
+
+            const [emailDeleteResult] = await Promise.all([
+                EmailRepository.deleteEmailsByAccountId(accountId),
+                FolderRepository.deleteFoldersByAccountId(accountId),
+                DraftRepository.deleteDraftsByAccountId(accountId),
+                SyncJobRepository.deleteSyncJobsByAccountId(accountId),
+                AiJobRepository.deleteJobsByAccountId(accountId),
+                AccountRepository.deleteAccountMetricsByAccountId(accountId),
+                UserSettingsRepository.removeAccountFromAiExclusions(account.userId, accountId),
+            ]);
 
             // Delete account from db
             await AccountRepository.deleteAccount(accountId);
-            // Delete emails related to this account
-            await EmailRepository.deleteEmailsByAccountId(accountId);
+            return emailDeleteResult.deletedCount ?? 0;
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : String(err);
             logger.error(`Error in AccountsService.initiateAccountDeletion: ${errorMessage}`, { error: err });
             throw err;
         }
+    }
+
+    private async revokeProviderAccessBestEffort(accountId: string, providerType: ACCOUNT_PROVIDER): Promise<void> {
+        try {
+            const provider = EmailProviderFactory.getProvider(providerType);
+            await provider.revokeAccess(accountId);
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            logger.warn(`Upstream OAuth revocation skipped for account ${accountId}: ${errorMessage}`);
+        }
+    }
+
+    private async purgeAccountStagedAttachments(accountId: string): Promise<void> {
+        const stagedAttachments = await StagedAttachmentRepository.getStagedAttachmentsByAccountId(accountId);
+        if (stagedAttachments.length === 0) {
+            return;
+        }
+        const storageService = new ObjectStorageService();
+        await Promise.allSettled(stagedAttachments.map((item) => storageService.deleteObject(item.r2Key)));
+        await StagedAttachmentRepository.deleteStagedAttachmentsByAccountId(accountId);
     }
 
     public async enableAccount(userId: string, accountId: string, active: boolean): Promise<UpdateAPIResponse> {

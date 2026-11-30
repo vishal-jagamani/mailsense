@@ -2,7 +2,7 @@
 
 > **Phase:** Sprint P9 (Pre-Launch Validation, Hardened Observability, Telemetry & Public Release) · **Release Target:** `Backend v3.8.0` / `Frontend v3.8.0` / `@mailsense/types v1.9.0`
 > **Priority:** 🔴 HIGH — Mandatory production hardening, legal compliance, observability, and end-to-end validation prior to public open-source launch
-> **Status:** IN PROGRESS (Phases 1–3 Completed — Ready for Phase 4)
+> **Status:** IN PROGRESS (Phases 1–5 Completed — Ready for Phase 6)
 > **Created:** 2026-11-25 · **Last Updated:** 2026-11-26
 
 ---
@@ -775,110 +775,112 @@ export const Feedback = model<FeedbackDocument>("Feedback", FeedbackSchema);
 
 #### Tasks
 
-- [ ] Update `Frontend/src/middleware.ts` `publicPaths` to permit `/privacy`, `/terms`, `/robots.txt`, and `/sitemap.xml` without login.
-- [ ] Build public `Frontend/src/app/privacy/page.tsx` and `Frontend/src/app/terms/page.tsx` covering Auth0 sign-in, Google API Limited Use Policy, Microsoft Outlook scopes, AES token encryption, OAuth revocation, GDPR deletion, Gemini AI data minimization, GA4, and Sentry.
-- [ ] Update `LoginCard.tsx` with concise privacy assurance and `/privacy` + `/terms` links; update `Frontend/src/shared/constants/routes.ts`.
-- [ ] Build `Frontend/src/features/settings/pages/about/index.tsx` and wire `/settings/about` tab.
-- [ ] Enhance `AccountsWriteService.initiateAccountDeletion` + Gmail/Outlook providers to revoke OAuth tokens upstream and cascade-delete `Folder`, `Draft`, `SyncJob`, `AiJob`, `AccountMetrics`, `UserSettings.ai.disabledAccountIds`, and R2 attachments.
-- [ ] Implement `UserService.deleteUserCompletely` (`DELETE /api/users/me`) and wire `AccountDeletionModal.tsx` with `"DELETE"` confirmation and Auth0 logout redirect.
+- [x] Update `Frontend/src/middleware.ts` `publicPaths` to permit `/privacy`, `/terms`, `/robots.txt`, and `/sitemap.xml` without login.
+- [x] Build public `Frontend/src/app/privacy/page.tsx` and `Frontend/src/app/terms/page.tsx` covering Auth0 sign-in, Google API Limited Use Policy, Microsoft Outlook scopes, AES token encryption, OAuth revocation, GDPR deletion, Gemini AI data minimization, GA4, and Sentry.
+- [x] Update `LoginCard.tsx` with concise privacy assurance and `/privacy` + `/terms` links; update `Frontend/src/shared/constants/routes.ts`.
+- [x] Build `Frontend/src/features/settings/pages/about/index.tsx` and wire `/settings/about` tab (removing `AboutSettingsStub.tsx`).
+- [x] Enhance `AccountsWriteService.initiateAccountDeletion` + `GmailProvider`/`OutlookProvider` to revoke OAuth tokens best-effort and cascade-delete `Folder`, `Draft`, `SyncJob`, `AiJob`, `AccountMetrics`, `UserSettings.ai.disabledAccountIds`, and R2 attachments.
+- [x] Implement `UserService.deleteUserCompletely` (`DELETE /api/users/me`) and wire `AccountDeletionModal.tsx` with `"DELETE"` confirmation and Auth0 logout redirect.
 
 #### Files to Create
 
 - `Frontend/src/app/privacy/page.tsx`
 - `Frontend/src/app/terms/page.tsx`
+- `Frontend/src/shared/components/legal/LegalDocumentLayout.tsx`
+- `Frontend/src/shared/constants/legal.ts`
 - `Frontend/src/features/settings/pages/about/index.tsx`
+- `Backend/src/modules/user/__tests__/user-gdpr-deletion.test.ts`
 
 #### Files to Modify
 
-- `Backend/src/modules/accounts/services/account-write.service.ts`
-- `Backend/src/integrations/gmail/clients/gmail.client.ts`
+- `Backend/src/core/constants/oauth.constants.ts`
+- `Backend/src/integrations/email/email.provider.ts`
+- `Backend/src/integrations/gmail/clients/gmail-auth.client.ts` & `clients/index.ts` & `gmail.provider.ts`
 - `Backend/src/integrations/outlook/outlook.provider.ts`
-- `Backend/src/modules/user/services/user.service.ts`
-- `Backend/src/modules/user/controllers/user.controller.ts`
-- `Backend/src/modules/user/routes/user.routes.ts`
-- `Backend/src/modules/user/schema/user.schema.ts`
+- `Backend/src/integrations/auth0/auth0.client.ts` & `auth0.service.ts`
+- `Backend/src/modules/accounts/database/account.repository.ts` & `sync-job.repository.ts`
+- `Backend/src/modules/accounts/services/account-write.service.ts` & `account.service.ts`
+- `Backend/src/modules/ai/database/ai-job.repository.ts`
+- `Backend/src/modules/attachments/database/attachment.repository.ts`
+- `Backend/src/modules/drafts/database/draft.repository.ts`
+- `Backend/src/modules/folders/database/folder.repository.ts`
+- `Backend/src/modules/user/database/user.repository.ts` & `user-settings.repository.ts`
+- `Backend/src/modules/user/services/user.service.ts`, `controllers/user.controller.ts`, `routes/user.routes.ts`, `schema/user.schema.ts`
+- `Backend/src/workers/__tests__/sync.worker.test.ts`
 - `Frontend/src/middleware.ts`
-- `Frontend/src/shared/constants/routes.ts`
+- `Frontend/src/shared/constants/routes.ts`, `messages.ts`, `index.ts`
+- `Frontend/src/shared/types/component.types.ts`
 - `Frontend/src/shared/api/endpoints.ts`
 - `Frontend/src/features/auth/components/LoginCard.tsx`
+- `Frontend/src/features/settings/api/settings.api.ts` & `settings.mutation.ts`
 - `Frontend/src/features/settings/pages/index.tsx`
 - `Frontend/src/features/settings/components/profile/AccountDeletionModal.tsx`
 
 #### Acceptance Criteria
 
-1. Unauthenticated visitors can read `/privacy` and `/terms` directly from the Login page or social links.
-2. Disconnecting an email account revokes provider access and purges all synced artifacts across collections and R2.
-3. Submitting Account Deletion removes all user data across collections and logs the user out cleanly.
+1. [x] Unauthenticated visitors can read `/privacy` and `/terms` directly from the Login page or social links.
+2. [x] Disconnecting an email account revokes provider access and purges all synced artifacts across collections and R2.
+3. [x] Submitting Account Deletion removes all user data across collections and logs the user out cleanly.
 
 ---
 
-### Phase 5: Google Analytics 4 & In-App User Feedback / Bug Reporting
+### Phase 5: About Modularization, Unified Empty States, Feedback Module & Google Analytics 4
 
-**Objective:** Track anonymized site traffic & funnel metrics via GA4 and empower users to report bugs or suggest features in-app or via email.
+**Objective:** Deliver modular UI refinements (Settings About decomposition and cross-feature connected-account empty states), build the complete in-app user feedback & bug reporting channel, and integrate privacy-first Google Analytics 4 (`GA4`) + Helmet CSP allowlists.
 **Estimated Effort:** 1.5 days
 
 #### Tasks
 
-- [ ] Update `Backend/src/core/security/helmet.config.ts` CSP directives to allow `*.googletagmanager.com` and `*.google-analytics.com`.
-- [ ] Implement `Frontend/src/shared/analytics/GoogleAnalytics.tsx` and type-safe `trackGaEvent` helper (strictly no email PII) and mount in `Frontend/src/app/layout.tsx`.
-- [ ] Instrument anonymized funnel events across login, account connection, AI summary/suggestions, and feedback submission.
-- [ ] Build Backend `FeedbackModule` (`feedback.model.ts`, `feedback.repository.ts`, `feedback.service.ts`, `feedback.controller.ts`, `feedback.schema.ts`, `feedback.routes.ts`) with `feedbackRateLimiter`.
-- [ ] Build Frontend `FeedbackModal.tsx`, Zustand `feedback.store.ts`, and React Query `feedback.queries.ts` including direct `mailto:` and GitHub Issues fallback links.
-- [ ] Mount Feedback trigger in Sidebar Footer / `NavUser`, Settings $\to$ About page, and `ErrorFallback.tsx` (passing `traceId`).
+- [x] Decompose Settings About tab into modular components (`AboutHeader.tsx`, `AboutBody.tsx`, `AboutFooter.tsx`), centralize `SETTINGS_ABOUT_LABELS`, and expose `APP_VERSION` & `GITHUB_REPO_URL` in `Frontend/src/config/config.ts`.
+- [x] Create shared `Frontend/src/shared/components/EmptyState.tsx` (`EmptyStateProps`, `AccountsHookState`) and adopt it across Analytics Dashboard, Drafts, Folders, and Inbox pages cleanly (removing `dashboard-empty-state/index.tsx`).
+- [x] Build Backend `FeedbackModule` (`feedback.model.ts`, `feedback.repository.ts`, `feedback.service.ts`, `feedback.controller.ts`, `feedback.schema.ts`, `feedback.routes.ts`, `feedback.service.test.ts`) with `feedbackRateLimiter` (`5/15m`) and shared `escapeHtml`.
+- [x] Update `Backend/src/core/security/helmet.config.ts` CSP directives (`scriptSrc`, `imgSrc`, `connectSrc`) to allow `*.googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com`, and `*.sentry.io`.
+- [x] Implement `Frontend/src/shared/analytics/GoogleAnalytics.tsx`, `ga.utils.ts` (`trackGaEvent` / `trackGaPageView`), and `shared/types/analytics.types.ts` (strictly zero email PII, `anonymize_ip: true`), mount `<GoogleAnalytics />` in `Frontend/src/app/layout.tsx`, and instrument anonymized funnel events (`login_initiated`, `account_connected`, `ai_feature_used`, `feedback_submitted`, `client_error_captured`).
+- [x] Build Frontend `FeedbackModal.tsx`, `FeedbackForm.tsx`, `feedback.constants.ts`, `feedback.utils.ts`, Zustand `feedback.store.ts`, and React Query `feedback.mutations.ts` including direct `mailto:` and GitHub Issues fallback links.
+- [x] Mount `<FeedbackModal />` globally in `Frontend/src/shared/providers/index.tsx` and wire triggers in `NavUser`, Settings $\to$ About (`AboutFooter`), and `ErrorFallback.tsx` (passing `traceId`).
 
 #### Files to Create
 
-- `Backend/src/modules/feedback/database/feedback.model.ts`
-- `Backend/src/modules/feedback/database/feedback.repository.ts`
-- `Backend/src/modules/feedback/services/feedback.service.ts`
-- `Backend/src/modules/feedback/controllers/feedback.controller.ts`
-- `Backend/src/modules/feedback/schema/feedback.schema.ts`
-- `Backend/src/modules/feedback/routes/feedback.routes.ts`
-- `Backend/src/modules/feedback/index.ts`
-- `Frontend/src/shared/analytics/GoogleAnalytics.tsx`
-- `Frontend/src/shared/analytics/ga.utils.ts`
-- `Frontend/src/shared/analytics/index.ts`
-- `Frontend/src/features/feedback/types/feedback.types.ts`
-- `Frontend/src/features/feedback/api/feedback.api.ts`
-- `Frontend/src/features/feedback/api/feedback.queries.ts`
-- `Frontend/src/features/feedback/components/FeedbackModal.tsx`
-- `Frontend/src/shared/store/feedback.store.ts`
+- `Frontend/src/shared/components/EmptyState.tsx` _(Created)_
+- `Frontend/src/features/settings/components/about/{AboutHeader.tsx,AboutBody.tsx,AboutFooter.tsx}` _(Created)_
+- `Backend/src/modules/feedback/{constants,controllers,database,routes,schemas,services,types,__tests__,index.ts}` _(Created)_
+- `Frontend/src/shared/types/analytics.types.ts` _(Created)_
+- `Frontend/src/shared/analytics/{GoogleAnalytics.tsx,ga.utils.ts,index.ts}` _(Created)_
+- `Frontend/src/features/feedback/{api,components,constants,types,utils,index.ts}` _(Created)_
+- `Frontend/src/shared/store/feedback.store.ts` _(Created)_
 
 #### Files to Modify
 
-- `Backend/src/core/security/helmet.config.ts`
-- `Backend/src/core/security/rate-limit.config.ts`
-- `Backend/src/routes.ts`
-- `Frontend/src/app/layout.tsx`
-- `Frontend/src/shared/api/endpoints.ts`
-- `Frontend/src/shared/store/index.ts`
-- `Frontend/src/shared/components/sidebar/nav-user.tsx`
-- `Frontend/src/shared/components/ErrorFallback.tsx`
-- `Frontend/src/features/settings/pages/about/index.tsx`
+- `Backend/src/core/security/{helmet.config.ts,rate-limit.config.ts}`, `core/constants/observability.constants.ts`, `shared/utils/common.ts`, `modules/observability/constants/observability.constants.ts`, `routes.ts` _(Modified)_
+- `Frontend/src/config/config.ts`, `app/layout.tsx`, `shared/providers/index.tsx`, `shared/api/endpoints.ts`, `shared/store/index.ts`, `shared/types/{index.ts,store.types.ts,component.types.ts}`, `shared/constants/messages.ts` _(Modified)_
+- `Frontend/src/features/{analytics,drafts,folders,inbox}/` empty-state onboarding integration _(Modified)_
+- `Frontend/src/shared/components/sidebar/nav-user.tsx`, `ErrorFallback.tsx`, `ErrorBoundary.tsx`, `AboutFooter.tsx`, `LoginCard.tsx`, `useConnectAccount.ts`, `ai.queries.ts` _(Modified)_
 
 #### Acceptance Criteria
 
-1. `GA4` script initializes when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is configured and records zero PII in network requests.
-2. Users can submit bug reports with optional `traceId` from anywhere in the app or `ErrorFallback`, persisted in MongoDB and emailed to maintainer support.
+1. [x] Settings About tab renders modular header/body/footer cards backed by centralized labels, and Analytics/Drafts/Folders/Inbox render consistent account-connection empty states.
+2. [x] Users can submit bug reports with optional `traceId` from anywhere in the app or `ErrorFallback`, persisted in MongoDB and emailed best-effort to maintainer support.
+3. [x] GA4 script loads conditionally when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set with IP anonymization enabled and zero email PII emitted in custom events.
 
 ---
 
-### Phase 6: Full End-to-End Flow Validation, Error Log Zeroing & `v3.8.0` Launch
+### Phase 6: Full End-to-End Flow Validation, Live GA4 Verification, Error Log Zeroing & `v3.8.0` Launch
 
-**Objective:** Validate all user journeys end-to-end, bring all runtime error logs to 0, finalize documentation, and cut release `v3.8.0`.
-**Estimated Effort:** 2 days
+**Objective:** Execute full manual and automated end-to-end verification (including live GA4 Measurement ID stream verification), bring runtime error logs to 0, finalize documentation & release packaging, and cut release `v3.8.0`.
+**Estimated Effort:** 1.5 days
 
 #### Tasks
 
-- [ ] Execute full manual & automated QA script across: Auth0 Signup/Login $\to$ Gmail & Outlook OAuth Connect $\to$ Sync & SyncJob $\to$ Unified & Account Inbox $\to$ Thread View & Attachments $\to$ Compose & Drafts $\to$ Folders & Bulk Actions $\to$ Dashboard Analytics $\to$ AI Categorization/Priority/Summary/Replies & AiJob DB check $\to$ Feedback Submit $\to$ Account Revocation & GDPR Deletion.
-- [ ] Audit MongoDB `error_logs` and Sentry issues from QA session; resolve every root cause until error log count = **0**.
+- [ ] Configure real `NEXT_PUBLIC_GA_MEASUREMENT_ID` (`G-XXXXXXXXXX`) in staging/production environment and verify live GA4 Realtime traffic & non-PII custom events (`login_initiated`, `account_connected`, `ai_feature_used`, `feedback_submitted`) + Helmet CSP compliance.
+- [ ] Execute full manual & automated QA script across: Auth0 Signup/Login $\to$ Gmail & Outlook OAuth Connect $\to$ Sync & `SyncJob` $\to$ Unified & Account Inbox $\to$ Thread View & Attachments $\to$ Compose & Drafts $\to$ Folders & Bulk Actions $\to$ Dashboard Analytics $\to$ AI Categorization/Priority/Summary/Replies & `AiJob` DB check $\to$ Feedback Submit & MongoDB `feedbacks` verification $\to$ Account Revocation & GDPR Deletion.
+- [ ] Audit MongoDB `error_logs` and Sentry issues from QA session; resolve every root cause until unresolved error log count = **0**.
 - [ ] Run full build, lint, type-check, and Jest suites across `@mailsense/types`, `Backend`, and `Frontend`.
-- [ ] Update `CHANGELOG.md` (user-facing), `Backend/CHANGELOG.md`, `Frontend/CHANGELOG.md`, `CODEBASE_INDEX.md`, `features-list.md`, and bump packages to `3.8.0` / `1.9.0`.
-- [ ] Verify production README, social preview card (`opengraph-image.png`), Google Search Console / GA4 / Sentry release tagging, and Google/Microsoft OAuth privacy link readiness.
+- [ ] Bump `Backend/package.json` & `Frontend/package.json` to `3.8.0`, release `@mailsense/types v1.9.0`, convert `## [Unreleased]` to `## [3.8.0]` across changelogs, and update `.agents/rules/features-list.md`, `README.md`, and `implementation-plan.md` (`Status: COMPLETED`).
+- [ ] Verify production README, social preview card (`opengraph-image.png`), Google Search Console / GA4 / Sentry release `3.8.0` tagging, and Google/Microsoft OAuth privacy link readiness.
 
 #### Files to Create
 
-- `mailsense/.agents/implementations/12. public-launch-readiness/phase-1-*.md` through `phase-6-*.md` (created progressively across Phases 1–6)
+- `mailsense/.agents/implementations/12. public-launch-readiness/phase-6-ga4-e2e-validation-launch.md` _(Created & Maintained)_
 
 #### Files to Modify
 

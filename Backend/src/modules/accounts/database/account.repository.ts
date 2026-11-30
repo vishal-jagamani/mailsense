@@ -55,4 +55,9 @@ export class AccountRepository {
     public static async createAccountMetrics(data: AccountMetricsInput): Promise<AccountMetricsDocument> {
         return AccountMetrics.create(data);
     }
+
+    public static async deleteAccountMetricsByAccountId(accountId: string): Promise<number> {
+        const result = await AccountMetrics.deleteMany({ accountId });
+        return result.deletedCount ?? 0;
+    }
 }

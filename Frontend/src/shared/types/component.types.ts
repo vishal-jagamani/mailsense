@@ -1,3 +1,4 @@
+import { AccountAttributes } from '@mailsense/types';
 import { AccountProviders } from './common.types';
 
 export interface PageHeaderProps {
@@ -38,4 +39,29 @@ export interface SearchHeaderProps {
 export interface APILoaderProps {
     show: boolean;
     size?: 'xs' | 'small' | 'medium' | 'large';
+}
+
+export interface LegalSectionItem {
+    id: string;
+    title: string;
+    summary: string;
+    bullets: string[];
+}
+
+export interface LegalPageLayoutProps {
+    title: string;
+    subtitle: string;
+    lastUpdated: string;
+    sections: LegalSectionItem[];
+}
+
+export interface EmptyStateProps {
+    title?: string;
+    description?: string;
+    onConnectAccount?: () => void;
+}
+
+export interface AccountsHookState {
+    data: AccountAttributes[] | undefined;
+    loading: boolean;
 }

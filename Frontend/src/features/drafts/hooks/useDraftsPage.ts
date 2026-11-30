@@ -3,12 +3,15 @@ import { toast } from 'sonner';
 
 import { EMAILS_PAGE_SIZE, HOME_ROUTES } from '@shared/constants';
 import { UseDebounceQuery } from '@shared/hooks';
-import { useBreadcrumbStore, useComposeEmailPopupStore } from '@shared/store';
+import { useAuthStore, useBreadcrumbStore, useComposeEmailPopupStore } from '@shared/store';
 import { useDeleteDraftMutation } from '../api/draft.mutations';
 import { useGetUserDraftsQuery } from '../api/draft.queries';
 import { UseDraftsPageResult } from '../types';
+import { useGetAccountsQuery } from '@features/accounts/api/accounts.queries';
 
 export const useDraftsPage = (): UseDraftsPageResult => {
+    const { user } = useAuthStore();
+    const { data: accountsData, isLoading: accountsDataLoading } = useGetAccountsQuery(user?.id || '');
     const { data: userDraftsData, isLoading: userDraftsLoading, isError: userDraftsError, refetch } = useGetUserDraftsQuery();
     const { mutate: deleteDraft, mutateAsync: deleteDraftAsync, isPending: isDeleting } = useDeleteDraftMutation();
     const { openWithDraft } = useComposeEmailPopupStore();
@@ -90,6 +93,7 @@ export const useDraftsPage = (): UseDraftsPageResult => {
     };
 
     return {
+        accounts: { data: accountsData, loading: accountsDataLoading },
         drafts: { data: paginatedDrafts, total: filteredDrafts.length, isLoading: userDraftsLoading, isError: userDraftsError, refetch },
         actions: {
             handleDraftSelect,

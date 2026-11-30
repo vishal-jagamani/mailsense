@@ -90,3 +90,15 @@ export const clientErrorRateLimiter: RateLimitRequestHandler = rateLimit({
     keyGenerator: resolveClientKey,
     handler: createRateLimitHandler('ClientErrorReport', 900),
 });
+
+/**
+ * In-App Feedback Limiter: 5 submissions per 15 minutes per client
+ */
+export const feedbackRateLimiter: RateLimitRequestHandler = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: resolveClientKey,
+    handler: createRateLimitHandler('Feedback', 900),
+});

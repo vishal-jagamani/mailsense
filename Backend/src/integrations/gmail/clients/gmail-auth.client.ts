@@ -1,5 +1,5 @@
 import { GMAIL_SECRETS } from '@config';
-import { LOGGER_MODULE, OAUTH_ACCESS_TOKEN_URI } from '@constants';
+import { LOGGER_MODULE, OAUTH_ACCESS_TOKEN_URI, OAUTH_REVOKE_URI } from '@constants';
 import { NotFoundError } from '@errors';
 import { GmailOAuthAccessTokenResponse, GmailUserProfile } from '@mailsense/types';
 import { AccountRepository } from '@modules/accounts/database/index.js';
@@ -92,6 +92,24 @@ export class GmailAuthClient {
             const errorMessage = err instanceof Error ? err.message : String(err);
             logger.error(`Error in GmailAuthClient.getUserProfileFromAccessToken: ${errorMessage}`, { error: err });
             throw err;
+        }
+    }
+
+    static async revokeToken(token: string): Promise<void> {
+        try {
+            const options: AxiosRequestConfig = {
+                url: OAUTH_REVOKE_URI.GMAIL,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                data: new URLSearchParams({ token }).toString(),
+            };
+            await apiRequest(options);
+            logger.info('Gmail OAuth refresh token revoked upstream');
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            logger.warn(`Best-effort Gmail OAuth revocation skipped or failed: ${errorMessage}`);
         }
     }
 }

@@ -1,5 +1,5 @@
+import { escapeHtml } from '@utils';
 import { ErrorLogDocument } from '../database/error-log.model.js';
-import { escapeHtml } from '../utils/index.js';
 
 export const ALERT_EMAIL_TEXT = (doc: ErrorLogDocument): string => {
     return [

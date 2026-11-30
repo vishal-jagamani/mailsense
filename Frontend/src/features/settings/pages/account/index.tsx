@@ -29,7 +29,7 @@ const AccountSettings: React.FC = () => {
                 handleGlobalIntervalChange={handleGlobalIntervalChange}
             />
             {/* Connected Accounts Card */}
-            <ConnectedAccountsStatus accounts={accounts} />
+            {accounts && accounts.length ? <ConnectedAccountsStatus accounts={accounts} /> : null}
         </div>
     );
 };

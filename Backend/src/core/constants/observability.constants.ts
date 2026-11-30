@@ -59,4 +59,7 @@ export enum LOGGER_MODULE {
     RESEND_MAILER = 'ResendMailer',
     SMTP_MAILER = 'SmtpMailer',
     NOOP_MAILER = 'NoopMailer',
+    // In-App User Feedback
+    FEEDBACK_SERVICE = 'FeedbackService',
+    FEEDBACK_CONTROLLER = 'FeedbackController',
 }

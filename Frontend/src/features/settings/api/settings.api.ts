@@ -1,5 +1,7 @@
 import {
     APIResponse,
+    DeleteUserAccountRequest,
+    DeleteUserAccountResponse,
     GetUserAISettingsResponse,
     ProfileSettingsDataObject,
     UpdateAPIResponse,
@@ -43,4 +45,9 @@ export const fetchUserAiSettings = async (): Promise<GetUserAISettingsResponse> 
 export const updateUserAiSettings = async (payload: UpdateUserAISettingsPayload): Promise<GetUserAISettingsResponse> => {
     const response = await axiosClient.patch<APIResponse<GetUserAISettingsResponse>>(SETTINGS_API_ENDPOINTS.USER_AI_SETTINGS, payload);
     return response.data.data;
+};
+
+export const deleteUserAccount = async (payload: DeleteUserAccountRequest): Promise<DeleteUserAccountResponse> => {
+    const response = await axiosClient.delete<DeleteUserAccountResponse>(SETTINGS_API_ENDPOINTS.DELETE_ME, { data: payload });
+    return response.data;
 };

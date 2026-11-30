@@ -44,13 +44,15 @@ const AiSettings: React.FC<AiSettingsTabProps> = ({ className = '' }) => {
                 isUpdating={updateAiSettingsLoading}
             />
 
-            <PerAccountAiExclusionCard
-                accounts={accountsData}
-                disabledAccountIds={aiSettingsData.settings.disabledAccountIds}
-                aiGloballyEnabled={aiSettingsData.settings.enabled}
-                onToggleAccount={handleAccountToggle}
-                isUpdating={updateAiSettingsLoading}
-            />
+            {accountsData && accountsData?.length ? (
+                <PerAccountAiExclusionCard
+                    accounts={accountsData}
+                    disabledAccountIds={aiSettingsData.settings.disabledAccountIds}
+                    aiGloballyEnabled={aiSettingsData.settings.enabled}
+                    onToggleAccount={handleAccountToggle}
+                    isUpdating={updateAiSettingsLoading}
+                />
+            ) : null}
         </div>
     );
 };

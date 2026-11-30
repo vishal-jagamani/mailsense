@@ -8,7 +8,7 @@ import { ROUTES, SETTINGS_OPTIONS } from '@shared/constants';
 import { useBreadcrumbStore } from '@shared/store';
 import { SettingsPageProps } from '@shared/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs';
-import AboutSettingsStub from '../components/about/AboutSettingsStub';
+import AboutSettings from './about';
 import AccountSettings from './account';
 import AiSettings from './ai';
 import ProfileSettings from './profile';
@@ -48,7 +48,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ setting }) => {
                 <AiSettings />
             </TabsContent>
             <TabsContent value="about">
-                <AboutSettingsStub />
+                <AboutSettings />
             </TabsContent>
         </Tabs>
     );

@@ -19,7 +19,7 @@ export const useInboxPageData = (accountId?: string) => {
 
     const { data: emails, mutate: refetchEmails, isPending: isLoadingEmails, isError: isEmailError } = useFetchEmails();
     const { data: accountData, error: accountDetailsError } = useGetAccountDetailsQuery(accountId || '', { enabled: !!accountId });
-    const { data: accountsData } = useGetAccountsQuery(user?.id || '', { enabled: !accountId && !!user?.id });
+    const { data: accountsData, isPending: accountsDataLoading } = useGetAccountsQuery(user?.id || '', { enabled: !accountId && !!user?.id });
 
     const pagination = useEmailPagination();
     const listState = useEmailListState();
@@ -103,6 +103,7 @@ export const useInboxPageData = (accountId?: string) => {
 
     return {
         states: { listState, isSyncingInProgress },
+        accounts: { data: accountsData, loading: accountsDataLoading },
         emails: { loading: isLoadingEmails, error: isEmailError },
         pagination: { data: pagination },
         actions: { fetchEmailsData },

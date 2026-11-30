@@ -1,11 +1,12 @@
 'use client';
 
-import { ChevronsUpDown, LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { ChevronsUpDown, Info, LogOut, MessageSquare, Moon, Settings, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 
 import { AUTH0_URLS } from '@shared/api';
 import { ROUTES } from '@shared/constants';
+import { useFeedbackStore } from '@shared/store';
 import { NavUserProps } from '@shared/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@shared/ui/avatar';
 import {
@@ -23,6 +24,7 @@ export function NavUser({ user }: NavUserProps) {
     const { isMobile } = useSidebar();
     const { theme, setTheme } = useTheme();
     const router = useRouter();
+    const openFeedbackModal = useFeedbackStore((state) => state.openFeedbackModal);
 
     const initials = (name: string): string => {
         const trimmed = name.trim();
@@ -82,6 +84,14 @@ export function NavUser({ user }: NavUserProps) {
                             <DropdownMenuItem onClick={() => router.push(ROUTES.SETTINGS)} className="cursor-pointer">
                                 <Settings />
                                 Settings
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => router.push(ROUTES.SETTINGS_ABOUT)} className="cursor-pointer">
+                                <Info />
+                                About &amp; Privacy
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openFeedbackModal()} className="cursor-pointer">
+                                <MessageSquare />
+                                Feedback &amp; Support
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />

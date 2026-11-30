@@ -47,6 +47,7 @@ export const SETTINGS_API_ENDPOINTS = {
     CHANGE_PASSWORD: '/users/change-password',
     USER_SETTINGS: '/users/settings',
     USER_AI_SETTINGS: '/users/settings/ai',
+    DELETE_ME: '/users/me',
 } as const;
 
 export const DRAFTS_API_ENDPOINTS = {
@@ -68,4 +69,8 @@ export const AI_API_ENDPOINTS = {
 
 export const OBSERVABILITY_API_ENDPOINTS = {
     CLIENT_ERRORS: '/observability/client-errors',
+} as const;
+
+export const FEEDBACK_API_ENDPOINTS = {
+    SUBMIT: '/feedback',
 } as const;

@@ -40,6 +40,7 @@ describe('syncAccountProcessor', () => {
             getAccessTokenFromCode: jest.fn(),
             getUserProfileFromAccessToken: jest.fn(),
             refreshAccessToken: jest.fn(),
+            revokeAccess: jest.fn(),
             getMessageDetails: jest.fn(),
             deleteEmails: jest.fn(),
             archiveEmails: jest.fn(),

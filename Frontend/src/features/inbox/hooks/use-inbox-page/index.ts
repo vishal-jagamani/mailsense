@@ -17,6 +17,7 @@ export const useInboxPage = (accountId?: string): UseInboxPageReturnParams => {
 
     const {
         states: { listState, isSyncingInProgress },
+        accounts: { data: accountsData, loading: accountsLoading },
         emails: { loading: isLoadingEmails, error: isEmailError },
         pagination: { data: pagination },
         actions: { fetchEmailsData },
@@ -52,6 +53,7 @@ export const useInboxPage = (accountId?: string): UseInboxPageReturnParams => {
     });
 
     return {
+        accounts: { data: accountsData, loading: accountsLoading },
         emails: { data: listState.emailsData, fetchEmailsData, isLoadingEmails, isEmailError },
         emailFilterOptions: { data: emailFilterOptions, isLoading: isLoadingEmailFilters },
         actions: {

@@ -32,7 +32,3 @@ export const sanitizeContext = (context?: ErrorLogContext): ErrorLogContext | un
         ...(Object.keys(cleanExtra).length > 0 ? { extra: cleanExtra } : {}),
     };
 };
-
-export const escapeHtml = (value: string): string => {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-};

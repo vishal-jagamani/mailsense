@@ -1,5 +1,6 @@
 'use client';
 
+import { trackGaEvent } from '@shared/analytics';
 import { reportClientError } from '@shared/api';
 import { frontendMonitoring, trackUserAction } from '@shared/monitoring';
 import { ErrorBoundaryContextValue, ErrorBoundaryFallbackProps, ErrorBoundaryInternalState, ErrorBoundaryProps } from '@shared/types';
@@ -12,6 +13,7 @@ const ErrorBoundaryContext = createContext<ErrorBoundaryContextValue | null>(nul
 
 const dispatchClientErrorReport = (error: Error, traceId: string): void => {
     const pageUrl = typeof window !== 'undefined' ? window.location.pathname : 'unknown';
+    trackGaEvent('client_error_captured', { page_path: pageUrl });
     void reportClientError({
         message: error.message || 'Unhandled frontend crash',
         stack: error.stack,

@@ -1,14 +1,15 @@
 'use client';
 
-import React, { Suspense } from 'react';
 import { RefreshCw } from 'lucide-react';
+import React, { Suspense } from 'react';
 
+import DeleteModal from '@features/emails/components/DeleteModal';
+import KeyboardShortcutsModal from '@features/emails/components/KeyboardShortcutsModal';
 import APILoader from '@shared/components/apiLoader';
+import EmptyState from '@shared/components/EmptyState';
 import Loader from '@shared/components/loader';
 import PaginationComponent from '@shared/components/table/Pagination';
 import { useIsMobile } from '@shared/hooks';
-import KeyboardShortcutsModal from '@features/emails/components/KeyboardShortcutsModal';
-import DeleteModal from '@features/emails/components/DeleteModal';
 import EmailListHeader from '../components/EmailListHeader';
 import EmailListTable from '../components/EmailListTable';
 import { useInboxPage } from '../hooks';
@@ -17,12 +18,17 @@ const InboxPage: React.FC = () => {
     const isMobile = useIsMobile();
 
     const {
+        accounts: { data: accountsData, loading: accountsDataLoading },
         emails: { data: emailsData, fetchEmailsData, isLoadingEmails },
         emailFilterOptions: { data: emailFilterOptions, isLoading: isLoadingEmailFilters },
         actions: { handleEmailSelect, handlePageSizeChange, handleResetPage, handleResetSelection, handleConfirmDelete },
         states: { selectedEmails, page, pageSize, searchValue, filter, isSyncingInProgress, focusedIndex, isShortcutsModalOpen, emailsToDelete },
         setters: { setPage, setSearchValue, setFilter, setIsShortcutsModalOpen, setEmailsToDelete },
     } = useInboxPage();
+
+    if (!accountsDataLoading && accountsData && accountsData.length === 0) {
+        return <EmptyState description="Connect your Gmail or Outlook mailbox to start receiving your emails." />;
+    }
 
     return (
         <>

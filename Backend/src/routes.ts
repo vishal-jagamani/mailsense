@@ -6,6 +6,7 @@ import analyticsRoutes from '@modules/analytics/routes/index.js';
 import attachmentRoutes from '@modules/attachments/routes/index.js';
 import draftRoutes from '@modules/drafts/routes/index.js';
 import emailsRoutes from '@modules/emails/routes/index.js';
+import { feedbackRoutes } from '@modules/feedback';
 import foldersRoutes from '@modules/folders/routes/index.js';
 import observabilityRoutes from '@modules/observability/routes/index.js';
 import usersRoutes from '@modules/user/routes/index.js';
@@ -33,5 +34,7 @@ router.use('/analytics', analyticsRoutes);
 router.use('/ai', aiRoutes);
 
 router.use('/observability', observabilityRoutes);
+
+router.use('/feedback', feedbackRoutes);
 
 export default router;

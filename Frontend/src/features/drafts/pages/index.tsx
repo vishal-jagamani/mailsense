@@ -9,16 +9,26 @@ import { useIsMobile } from '@shared/hooks';
 import DraftListTable from '../components/draft-table';
 import DraftListHeader from '../components/DraftListHeader';
 import { useDraftsPage } from '../hooks/useDraftsPage';
+import EmptyState from '@shared/components/EmptyState';
 
 const DraftsPage: React.FC = () => {
     const isMobile = useIsMobile();
 
     const {
+        accounts: { data: accountsData, loading: accountsDataLoading },
         drafts: { data: draftsData, total, isLoading },
         actions: { handleDraftSelect, handlePageSizeChange, handleDeleteDraft, handleBulkDelete, handleOpenDraft },
         states: { selectedDrafts, page, pageSize, searchValue },
         setters: { setPage, setSearchValue },
     } = useDraftsPage();
+
+    if (!accountsDataLoading && accountsData && accountsData.length === 0) {
+        return (
+            <div className="h-full w-full overflow-y-auto p-4 pt-0">
+                <EmptyState description="Connect your Gmail or Outlook mailbox to start managing your drafts." />
+            </div>
+        );
+    }
 
     return (
         <div className="flex items-center justify-center gap-4 px-4 py-2">

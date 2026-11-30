@@ -50,4 +50,13 @@ export class UserSettingsRepository {
 
         return await UserSettingsModel.findOneAndUpdate({ userId }, { $set: updateFields }, { new: true, upsert: true, setDefaultsOnInsert: true });
     }
+
+    public static async removeAccountFromAiExclusions(userId: string, accountId: string): Promise<UserSettingsDocument | null> {
+        return UserSettingsModel.findOneAndUpdate({ userId }, { $pull: { 'ai.disabledAccountIds': accountId } }, { new: true });
+    }
+
+    public static async deleteUserSettings(userId: string): Promise<number> {
+        const result = await UserSettingsModel.deleteOne({ userId });
+        return result.deletedCount ?? 0;
+    }
 }

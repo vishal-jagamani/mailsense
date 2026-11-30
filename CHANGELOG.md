@@ -9,6 +9,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- **In-App Feedback & Bug Reporting:** Added an accessible feedback modal from the sidebar user menu, Settings → About, and error recovery views so users can report bugs with diagnostic reference IDs, submit feature requests, or contact support directly via email and GitHub Issues.
+- **Privacy-First Usage Analytics:** Added anonymized, privacy-safe Google Analytics measurement (without collecting email subjects, addresses, message bodies, or personal identifiers) to understand onboarding and feature adoption.
+- **Public Privacy Policy & Terms of Service:** Added publicly accessible `/privacy` and `/terms` pages detailing sign-in security, Google API Limited Use Policy & Microsoft Outlook permissions, AES-256-GCM token encryption, AI data minimization, and diagnostic disclosures, linked directly from the login card.
+- **Settings About & Privacy Overview:** Built out the Settings About tab (`/settings/about`) showcasing application version, open-source repository links, OAuth revocation controls, and quick access to Privacy Policy and Terms of Service.
+- **Unified Onboarding Empty States:** Added consistent account-connection empty-state guidance across Inbox, Drafts, Folders, and Analytics Dashboard when no email accounts are linked yet.
+- **GDPR Account Deletion & OAuth Revocation:** Implemented confirmed account deletion in Settings (`DELETE` confirmation) that revokes connected mailbox access and permanently erases all synced emails, folders, drafts, metrics, staged attachments, and user preferences; disconnecting individual mailboxes also revokes upstream OAuth access and purges associated data.
 - **AI Processing Reliability & Resource Telemetry:** Added persistent execution tracking for background and on-demand AI features to monitor latency, reliability, and token usage cleanly without affecting inbox workflows.
 - **System Reliability & Error Diagnostics:** Added persistent runtime error logging and automated administrator alert notifications so unexpected server, background worker, or client application issues are captured and resolved rapidly without interrupting active user sessions.
 - **Application Crash Recovery Boundary:** Added a root-level application error recovery boundary that catches unexpected layout crashes gracefully and displays a trace identifier for fast issue resolution.

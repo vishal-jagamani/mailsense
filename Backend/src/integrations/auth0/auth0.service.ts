@@ -57,4 +57,13 @@ export class Auth0Service {
             throw err;
         }
     }
+
+    async deleteUser(auth0UserId: string): Promise<void> {
+        try {
+            await this.auth0Api.deleteUser(auth0UserId);
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            logger.warn(`Non-fatal Auth0 user deletion warning (local data already purged): ${errorMessage}`);
+        }
+    }
 }

@@ -38,8 +38,10 @@ const GlobalBackgroundSyncSettings: React.FC<GlobalBackgroundSyncSettingsProps> 
                                 : 'border-border hover:border-muted-foreground/30'
                         }`}
                     >
-                        <Label className="text-sm font-semibold">Same For All Accounts</Label>
-                        <Label className="text-muted-foreground mt-1 text-xs">Enforce a single global sync interval across all mailboxes.</Label>
+                        <Label className="cursor-pointer text-sm font-semibold">Same For All Accounts</Label>
+                        <Label className="text-muted-foreground mt-1 cursor-pointer text-xs">
+                            Enforce a single global sync interval across all mailboxes.
+                        </Label>
                     </div>
                     <div
                         onClick={() => handleSyncModeChange(ACCOUNT_SYNC_MODE.CUSTOM_PER_ACCOUNT)}
@@ -49,8 +51,10 @@ const GlobalBackgroundSyncSettings: React.FC<GlobalBackgroundSyncSettingsProps> 
                                 : 'border-border hover:border-muted-foreground/30'
                         }`}
                     >
-                        <Label className="text-sm font-semibold">Custom Per Account</Label>
-                        <Label className="text-muted-foreground mt-1 text-xs">Set individual sync intervals for each connected email mailbox.</Label>
+                        <Label className="cursor-pointer text-sm font-semibold">Custom Per Account</Label>
+                        <Label className="text-muted-foreground mt-1 cursor-pointer text-xs">
+                            Set individual sync intervals for each connected email mailbox.
+                        </Label>
                     </div>
                 </div>
             </div>

@@ -31,8 +31,8 @@
 ### Security
 
 - `Backend/src/core/security/*`: HTTP security headers, Content Security Policy, and API rate limiting infrastructure
-  - `helmet.config.ts`: Helmet middleware configuration with strict CSP, frame-guard (`DENY`), and HSTS
-  - `rate-limit.config.ts`: route-level rate limiters (`defaultApiRateLimiter`, `syncRateLimiter`, `composeRateLimiter`, `authRateLimiter`, `clientErrorRateLimiter`) with standard `RateLimitError` responses
+  - `helmet.config.ts`: Helmet middleware configuration with strict CSP (allowing GA4 `*.googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com`, and `*.sentry.io`), frame-guard (`DENY`), and HSTS
+  - `rate-limit.config.ts`: route-level rate limiters (`defaultApiRateLimiter`, `syncRateLimiter`, `composeRateLimiter`, `authRateLimiter`, `clientErrorRateLimiter`, `feedbackRateLimiter`) with standard `RateLimitError` responses
   - `index.ts`: security module exports accessible via `@security` alias
 - `Backend/src/core/security/__tests__/rate-limit.test.ts`: test coverage for rate limit enforcement and 429 status payload format
 - `Backend/src/core/security/__tests__/helmet.test.ts`: test coverage for Helmet HTTP security headers and CSP presence
@@ -226,27 +226,34 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
   - Folder sync and CRUD dispatch through shared provider strategy instances
 - Users (`Backend/src/modules/user/*`)
   - Categorized architecture with barrel exports: `constants/`, `controllers/`, `database/`, `routes/`, `schema/`, `services/`, `types/`
-  - Validation schemas (`schema/user.schema.ts`): `updateUserSchema` (supporting `nickname`, `picture`, `email_verified`, `sub`, and `user_metadata`), `userMetadataSchema`, `changePasswordSchema`, `userAiFeatureSettingsSchema`, and `updateUserAiSettingsSchema`
+  - Validation schemas (`schema/user.schema.ts`): `updateUserSchema` (supporting `nickname`, `picture`, `email_verified`, `sub`, and `user_metadata`), `userMetadataSchema`, `changePasswordSchema`, `userAiFeatureSettingsSchema`, `updateUserAiSettingsSchema`, and `deleteUserAccountSchema` (`confirmationText` `'DELETE'`)
   - Session-scoped user/profile fetch/update
   - Change password via Auth0 Management API
   - User sync settings fetch/update endpoints for global account background-sync preferences
   - User AI settings fetch/update endpoints (`GET /users/settings/ai`, `PATCH /users/settings/ai`) for global AI engine toggle, granular feature flags, per-account exclusions, and consent timestamps
-  - Database layer (`database/`): `UserSettingsRepository.getAiSettings` and `updateAiSettings` with atomic `$set` updates on nested AI preferences
-  - All 8 service methods wrapped in explicit `try / catch` blocks with structured module logging via `LOGGER_MODULE.USER_SERVICE` and typed `NotFoundError` throws
+  - GDPR complete user account wipe endpoint (`DELETE /users/me` guarded by `authRateLimiter`): `UserService.deleteUserCompletely` cascades across `AccountsWriteService.deleteAccount` (revoking OAuth + deleting emails/folders/drafts/sync & AI jobs/metrics/R2 objects), orphan user drafts/AI jobs, `UserSettingsRepository.deleteUserSettings`, `UserRepository.deleteUser`, and best-effort `Auth0Service.deleteUser`
+  - Unit tests (`__tests__/user-ai-settings.test.ts`, `__tests__/user-gdpr-deletion.test.ts`): coverage for AI preference updates and GDPR confirmation + cascade wipe
+  - Database layer (`database/`): `UserRepository.deleteUser`, `UserSettingsRepository.getAiSettings`, `updateAiSettings`, `removeAccountFromAiExclusions`, and `deleteUserSettings` with zero `try/catch`
+  - Service layer (`services/user.service.ts`): structured module logging via `LOGGER_MODULE.USER_SERVICE` and typed domain errors (`BadRequestError`, `NotFoundError`)
+- Feedback (`Backend/src/modules/feedback/*`)
+  - Categorized architecture with barrel exports: `constants/`, `controllers/`, `database/`, `routes/`, `schemas/`, `services/`, `types/`
+  - Persistent MongoDB `Feedback` schema (`database/feedback.model.ts`) with nested `FeedbackDiagnosticsSchema` (`_id: false`) and pure `FeedbackRepository` (`database/feedback.repository.ts`, zero `try/catch`)
+  - Service layer (`services/feedback.service.ts`) persisting user reports first before best-effort HTML-escaped notification email dispatch (`constants/feedback.constants.ts` using `escapeHtml` via `MailerFactory.getMailer()`)
+  - Zod-validated `createFeedbackSchema` (`schemas/feedback.schema.ts`), `FeedbackController.submitFeedback`, and authenticated `POST /api/feedback` route protected by `feedbackRateLimiter` (`5 / 15m`), plus unit test suite (`__tests__/feedback.service.test.ts`)
 
 ### Integrations
 
 - Cloud Storage (`Backend/src/integrations/storage/cloud-storage.service.ts`)
   - AWS S3 SDK wrapper targeting Cloudflare R2 object storage bucket (`mailsense-attachments-staging`) for attachment staging
 - Email provider abstraction (`Backend/src/integrations/email/*`)
-  - `email.provider.ts`: shared provider contract for OAuth, token refresh, sync, email actions, compose, contact search, folder CRUD, and move/relabel operations
+  - `email.provider.ts`: shared provider contract for OAuth, token refresh, `revokeAccess`, sync, email actions, compose, contact search, folder CRUD, and move/relabel operations
   - `email.provider.factory.ts`: provider selector and singleton cache for Gmail and Outlook adapters
   - `email.provider.types.ts`: shared auth/profile/send-result types used by provider implementations
   - `index.ts`: unified barrel export accessible via `@integrations/email`
   - `__tests__/provider.factory.test.ts`: factory coverage for provider selection and singleton behavior
 - Gmail (`Backend/src/integrations/gmail/*`)
   - Modular domain client architecture (`Backend/src/integrations/gmail/clients/*`) with unified static facade (`clients/index.ts`):
-    - `GmailAuthClient`: OAuth token exchange and refresh
+    - `GmailAuthClient`: OAuth token exchange, refresh, and best-effort upstream token revocation (`revokeToken` via `OAUTH_REVOKE_URI.GMAIL`)
     - `GmailMessageClient`: history and message fetching, batch modification (`users.messages.batchModify`), send (RFC 2822 Base64URL)
     - `GmailLabelClient`: label CRUD and sync
     - `GmailContactClient`: search Google other contacts
@@ -302,6 +309,8 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
   - `AiJob` for background & on-demand AI execution status, duration, and token spend tracking
 - `Backend/src/modules/observability/database/error-log.model.ts`
   - `ErrorLog` for deduplicated API, worker, and frontend crash persistence with 90-day TTL expiration index
+- `Backend/src/modules/feedback/database/feedback.model.ts`
+  - `Feedback` for authenticated bug reports, feature requests, client diagnostics (`traceId`, `pageUrl`, `appVersion`), triage status, and support email dispatch flag
 
 - `Backend/src/modules/accounts/database/account.model.ts`
   - `Account`, `AccountMetrics` (with `unreadCount`, `sentCount`, `totalEmails`, `totalThreads`)
@@ -324,7 +333,7 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
 - `Backend/src/core/types/express.d.ts`: extends Express request typing for validated payloads and Auth0 JWT user context
 - Backend module and integration contracts are sourced from `@mailsense/types` (v1.7.0) with normalized `string[]` recipients for `to`, `cc`, and `bcc`, and normalized `SanitizedAccountAttributes`
 - `Backend/src/shared/utils/index.ts`: barrel export for shared backend utilities
-- `Backend/src/shared/utils/common.ts`: reusable date-range helpers
+- `Backend/src/shared/utils/common.ts`: reusable date-range helpers (`getDateRange`) and shared HTML escaping (`escapeHtml`)
 - `Backend/src/core/errors/AppError.ts`: base structured application error
 - `Backend/src/core/errors/AxiosApiError.ts`: wraps provider/API failures into consistent app errors
 - `Backend/src/core/types/*`: core type definitions with barrel export (`index.ts`):
@@ -353,6 +362,7 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
   - `PATCH /users/settings`
   - `GET /users/settings/ai`
   - `PATCH /users/settings/ai`
+  - `DELETE /users/me`
 - Accounts:
   - `GET /accounts/providers/list`
   - `GET /accounts/list/all`
@@ -402,17 +412,21 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
   - `GET /ai/suggestions/:emailId`
 - Observability:
   - `POST /observability/client-errors`
+- Feedback:
+  - `POST /feedback/`
 
 ## Frontend Index (`/Frontend`)
 
 ### Runtime Entry
 
-- `Frontend/src/app/layout.tsx`: root layout + providers + centralized SEO metadata (`shared/constants/seo.ts`)
+- `Frontend/src/app/layout.tsx`: root layout + providers + conditional `<GoogleAnalytics />` (`@shared/analytics`) + centralized SEO metadata (`shared/constants/seo.ts`)
 - `Frontend/src/app/global-error.tsx`: Next.js App Router root error boundary capturing fatal layout crashes to Sentry and `reportClientError`
 - `Frontend/src/instrumentation-client.ts`: Next.js App Router client Sentry initialization (`release: '3.8.0'`), replacing deprecated `sentry.client.config.ts`
-- `Frontend/src/shared/providers/index.tsx`: Centralized application providers wrapper (ErrorBoundary root wrapper, Auth0, custom AuthProvider, React Query, theme, toaster)
-- `Frontend/src/shared/components/ErrorBoundary.tsx`: Functional React Error Boundary with `dispatchClientErrorReport` bridging unhandled errors/rejections to backend observability alongside user-friendly fallback UI and "Copy Trace ID" action
-- `Frontend/src/middleware.ts`: route protection via Auth0 session (redirect unauthenticated to `/get_started`)
+- `Frontend/src/shared/providers/index.tsx`: Centralized application providers wrapper (ErrorBoundary root wrapper, Auth0, custom AuthProvider, React Query, theme, global `<FeedbackModal />`, toaster)
+- `Frontend/src/shared/analytics/*`: Privacy-first Google Analytics 4 loader (`GoogleAnalytics.tsx` with `GA_ID_PATTERN` validation, `hasMountedRef` initial-load deduplication, `anonymize_ip: true`, `allow_google_signals: false`, and SPA route pageview tracking) and zero-PII event helpers (`ga.utils.ts`: `trackGaEvent`, `trackGaPageView`) exposed via `@shared/analytics`
+- `Frontend/src/shared/components/ErrorBoundary.tsx`: Functional React Error Boundary with `dispatchClientErrorReport` bridging unhandled errors/rejections to backend observability and anonymized `client_error_captured` GA4 events alongside user-friendly fallback UI (`ErrorFallback` with "Copy Trace ID" and "Report Issue" feedback triggers)
+- `Frontend/src/middleware.ts`: route protection via Auth0 session (redirect unauthenticated visitors to `/get_started`, permitting `/login`, `/get_started`, `/auth`, `/privacy`, and `/terms`)
+- `Frontend/src/shared/components/legal/LegalDocumentLayout.tsx`: reusable client/page layout component for public Privacy Policy and Terms of Service routes (`LegalPageLayoutProps`)
 - `Frontend/src/app/(home)/layout.tsx`: authenticated shell with sidebar, breadcrumb, and global compose-email popup
 
 ### Observability & Monitoring (`Frontend/src/shared/monitoring/*`)
@@ -427,6 +441,8 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
 - `Frontend/src/app/robots.ts`: Next.js SEO crawler directives
 - `Frontend/src/app/sitemap.ts`: Next.js XML sitemap
 - `Frontend/src/app/opengraph-image.png`: social media sharing preview banner (1200x630)
+- `Frontend/src/app/privacy/page.tsx`: publicly accessible Privacy Policy page (`PRIVACY_POLICY_SECTIONS`)
+- `Frontend/src/app/terms/page.tsx`: publicly accessible Terms of Service page (`TERMS_OF_SERVICE_SECTIONS`)
 - `Frontend/src/app/(home)/page.tsx`: redirects to `/inbox`
 - `Frontend/src/app/(home)/inbox/page.tsx`: unified inbox page
 - `Frontend/src/app/(home)/inbox/[account]/page.tsx`: account inbox page
@@ -442,13 +458,15 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
 
 - `Frontend/src/features/*`: feature-owned UI, hooks, and data access
   - `features/accounts/*`: accounts page, provider grouping, account actions, account sync settings modal, account API layer, `AccountProviderIcon` component, and dedicated type definitions (`types/`: `accounts-api.types.ts`, `accounts-components.types.ts`, `accounts-hooks.types.ts`)
-  - `features/analytics/*`: dashboard feature types (`types/index.ts`), API client wrapper (`analytics.api.ts`), React Query hook (`analytics.queries.ts`), composite state orchestration hook (`useDashboardPage.ts`), UI components (`DashboardHeader`, `OverviewKpiCards`, `EmailVolumeChart`, `AccountDistributionPieChart`, `ResponseTimeCard`, `TopSendersCard`, `AccountActivityGrid`, `DashboardSkeleton`, `DashboardEmptyState`), and primary dashboard page view (`pages/index.tsx`)
-  - `features/auth/*`: login page and profile fetch query
+  - `features/analytics/*`: dashboard feature types (`types/index.ts`), API client wrapper (`analytics.api.ts`), React Query hook (`analytics.queries.ts`), composite state orchestration hook (`useDashboardPage.ts`), UI components (`DashboardHeader`, `OverviewKpiCards`, `EmailVolumeChart`, `AccountDistributionPieChart`, `ResponseTimeCard`, `TopSendersCard`, `AccountActivityGrid`, `DashboardSkeleton`), shared `EmptyState` rendering, and primary dashboard page view (`pages/index.tsx`)
+  - `features/auth/*`: login page (`LoginCard` with `LEGAL_LABELS`, links to `/privacy` and `/terms`, and non-PII `login_initiated` GA4 tracking) and profile fetch query
+  - `features/feedback/*`: in-app feedback & bug reporting feature (`FeedbackModal.tsx`, `FeedbackForm.tsx`, boundary `submitFeedbackRequest` API client in `feedback.api.ts`, React Query `useSubmitFeedbackMutation` in `feedback.mutations.ts`, `feedback.constants.ts`, `feedback.utils.ts`, and `feedback.types.ts`) launched from `NavUser`, `AboutFooter`, and `ErrorFallback` (prefilling `traceId`)
   - `features/compose-email/*`: compose popup modal and rich-text editing controls organized in standardized kebab-case directory (`Frontend/src/features/compose-email/`)
-  - `features/emails/*`: email details page, thread view, attachment list/preview, compose flow, rich-text editor, delete modal, email actions, toolbar (`EmailMenuBarOptions`), `FormatEmailFromString` component, decomposed action hooks (`use-email-actions/`), compose hooks (`use-compose-email/`), keyboard navigation engine (`use-email-keyboard-shortcuts/` with `KEY_ACTIONS` dictionary lookup in `useEvaluateKeyPress`), move-to-folder dropdown (`use-move-to-folder-dropdown/` with extracted `useFolderFilterState`), keyboard shortcuts modal (`KeyboardShortcutsModal`), input guard utilities (`isInputElement`), attachment staging API/mutations (`attachment.api.ts`, `attachment.mutations.ts`), and email API mutations decomposed into specialized mutation files (`email-status.mutations.ts`, `email-folder.mutations.ts`, `email-write.mutations.ts`) with composite barrel re-export (`email.mutations.ts`) featuring React Query cache snapshotting and optimistic rollbacks; query layer (`email.queries.ts`) features resilient retry suppression on 403/404 client errors for `useGetThreadQuery`; AI API client (`ai.api.ts`) and queries (`ai.queries.ts`) providing on-demand thread summaries (`useSummarizeThreadQuery`) and reply suggestions (`useSuggestedRepliesQuery`); AI UI components in `components/ai/` (`CategoryBadge`, `PriorityFlag`, `EmailAiSummaryCard`, `SuggestedRepliesBar`); `CATEGORY_STYLES` palette mapping in `@shared/constants/email.ts`; API client (`email.api.ts`) provides binary blob streaming via `downloadAttachment`; dedicated type definitions in `email-api.types.ts`, `email-component.types.ts`, `email-hooks.types.ts`, and `email-ui.types.ts` eliminate inline object types with unified barrel export in `types/index.ts`; strictly references canonical MongoDB `_id` (`email._id`) across all selection and detail views
-  - `features/folders/*`: folders overview, folder email list (`useFolderEmailListPage` delegating actions to `useEmailActions` with keyboard shortcuts and modal), modular folder card components (`FolderCardHeader`, `FolderCardActions`, `FolderCard`), folder API layer with `syncAccountFolders` and strongly-typed `getFolderDetails`, dedicated mutation typing via `UpdateFolderMutationVariables` in `folders.types.ts` and `folders-components.types.ts`, folder action hooks, and explicitly named `FolderEmailListHeader.tsx` (eliminating anonymous `index.tsx`); strictly references canonical MongoDB `_id` (`folder._id`) across all UI operations
-  - `features/inbox/*`: unified inbox, account inbox, shared inbox header (`EmailListHeader` with shortcuts button and single-click Priority quick filter), inbox filters (including AI Category and AI Priority dropdowns via `useInboxPageFilters`), inbox table (`EmailListTable` with integrated `CategoryBadge` and `PriorityFlag` across desktop table and mobile card views, `focusedIndex` active keyboard cursor styling `ring-2 ring-primary ring-inset` and auto-scroll), inbox API layer, clean modern inbox page hook (`use-inbox-page/index.ts`) coordinating decomposed sub-hooks (`useInboxPageData`, `useInboxPageFilters`) with zero ESLint suppression comments, menubar options under `use-inbox-email-menubar-options/` with sync-aware refresh behavior and keyboard shortcuts integration, and dedicated query/mutation and component types (`types/`: `inbox-components.types.ts`, `SearchEmailPayload`, `DeleteEmailPayload`); strictly uses `email._id` for selection state, checkboxes, trash actions, and DOM IDs, and `folder.id` for folder filter dropdowns
-  - `features/settings/*`: settings page tabs (honoring route `setting` param via `value={activeTab}`), profile page/form, account sync settings page, AI & Privacy tab view (`pages/ai/index.tsx`), initial `AboutSettingsStub` (`components/about/AboutSettingsStub.tsx`), modular AI setting cards (`components/ai/`: `GlobalAiToggleCard`, `AiFeatureTogglesCard`, `PerAccountAiExclusionCard`), custom hook `useAiSettings`, React Query hooks (`useGetAiSettingsQuery`, `useUpdateAiSettingsMutation`), password modal, account-deletion UI, settings API layer (`settings.api.ts`), and dedicated mutation and component types (`types/`: `settings-api.types.ts`, `settings-component.types.ts`, `ai-settings.types.ts`, `ChangePasswordPayload`)
+  - `features/emails/*`: email details page, thread view, attachment list/preview, compose flow, rich-text editor, delete modal, email actions, toolbar (`EmailMenuBarOptions`), `FormatEmailFromString` component, decomposed action hooks (`use-email-actions/`), compose hooks (`use-compose-email/`), keyboard navigation engine (`use-email-keyboard-shortcuts/` with `KEY_ACTIONS` dictionary lookup in `useEvaluateKeyPress`), move-to-folder dropdown (`use-move-to-folder-dropdown/` with extracted `useFolderFilterState`), keyboard shortcuts modal (`KeyboardShortcutsModal`), input guard utilities (`isInputElement`), attachment staging API/mutations (`attachment.api.ts`, `attachment.mutations.ts`), and email API mutations decomposed into specialized mutation files (`email-status.mutations.ts`, `email-folder.mutations.ts`, `email-write.mutations.ts`) with composite barrel re-export (`email.mutations.ts`) featuring React Query cache snapshotting and optimistic rollbacks; query layer (`email.queries.ts`) features resilient retry suppression on 403/404 client errors for `useGetThreadQuery`; AI API client (`ai.api.ts`) and queries (`ai.queries.ts`) providing on-demand thread summaries (`useSummarizeThreadQuery`) and reply suggestions (`useSuggestedRepliesQuery`); AI UI components in `components/ai/` (`CategoryBadge`, `PriorityFlag`, `EmailAiSummaryCard`, `SuggestedRepliesBar`); `CATEGORY_STYLES` palette mapping in `@shared/constants/email.ts`; API client (`email.api.ts`) provides binary blob streaming via `downloadAttachment`; dedicated type definitions in `email-api.types.ts`, `email-component.types.ts`, `email-hooks.types.ts` (reusing `AccountsHookState`), and `email-ui.types.ts` eliminate inline object types with unified barrel export in `types/index.ts`; strictly references canonical MongoDB `_id` (`email._id`) across all selection and detail views
+  - `features/folders/*`: folders overview with connected-account `EmptyState` onboarding (`useFoldersPage`), folder email list (`useFolderEmailListPage` delegating actions to `useEmailActions` with keyboard shortcuts and modal), modular folder card components (`FolderCardHeader`, `FolderCardActions`, `FolderCard`), folder API layer with `syncAccountFolders` and strongly-typed `getFolderDetails`, dedicated mutation typing via `UpdateFolderMutationVariables` in `folders.types.ts` and `folders-components.types.ts`, folder action hooks, and explicitly named `FolderEmailListHeader.tsx` (eliminating anonymous `index.tsx`); strictly references canonical MongoDB `_id` (`folder._id`) across all UI operations
+  - `features/inbox/*`: unified inbox with connected-account `EmptyState` onboarding, account inbox, shared inbox header (`EmailListHeader` with shortcuts button and single-click Priority quick filter), inbox filters (including AI Category and AI Priority dropdowns via `useInboxPageFilters`), inbox table (`EmailListTable` with integrated `CategoryBadge` and `PriorityFlag` across desktop table and mobile card views, `focusedIndex` active keyboard cursor styling `ring-2 ring-primary ring-inset` and auto-scroll), inbox API layer, clean modern inbox page hook (`use-inbox-page/index.ts`) coordinating decomposed sub-hooks (`useInboxPageData`, `useInboxPageFilters`) with zero ESLint suppression comments, menubar options under `use-inbox-email-menubar-options/` with sync-aware refresh behavior and keyboard shortcuts integration, and dedicated query/mutation and component types (`types/`: `inbox-components.types.ts`, `SearchEmailPayload`, `DeleteEmailPayload`); strictly uses `email._id` for selection state, checkboxes, trash actions, and DOM IDs, and `folder.id` for folder filter dropdowns
+  - `features/settings/*`: settings page tabs (honoring route `setting` param via `value={activeTab}`), profile page/form, account sync settings page, AI & Privacy tab view (`pages/ai/index.tsx`), About & Privacy Overview view (`pages/about/index.tsx`) composed of modular `AboutHeader`, `AboutBody`, and `AboutFooter` components (`components/about/`), modular AI setting cards (`components/ai/`: `GlobalAiToggleCard`, `AiFeatureTogglesCard`, `PerAccountAiExclusionCard`), custom hook `useAiSettings`, React Query hooks (`useGetAiSettingsQuery`, `useUpdateAiSettingsMutation`, `useDeleteUserAccountMutation`), password modal, confirmed GDPR `AccountDeletionModal`, settings API layer (`settings.api.ts` including `deleteUserAccount`), and dedicated mutation and component types (`types/`: `settings-api.types.ts`, `settings-component.types.ts`, `ai-settings.types.ts`, `ChangePasswordPayload`)
+- `Frontend/src/shared/components/EmptyState.tsx`: shared empty-state CTA card used across Inbox, Drafts, Folders, and Analytics Dashboard when no accounts are connected (`EmptyStateProps`)
 - `Frontend/src/shared/api/*`: centralized Axios clients, isolated `reportClientError` client (`observability.api.ts`), API endpoint constants (`OBSERVABILITY_API_ENDPOINTS`, `ANALYTICS_QUERY_KEYS`, `DRAFT_QUERY_KEYS`), and error parsing (`errors.ts` extracting domain errors and HTTP 429 rate limit retry guidance)
 - `Frontend/src/shared/monitoring/*`: client observability and action tracking
   - `frontend.manager.ts`: `FrontendMonitoringManager` singleton (`'3.8.0'`) and `trackUserAction` helper
@@ -465,14 +483,16 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
   - `Frontend/src/shared/store/auth.store.ts` auth session data (`user`, loading, authenticated flag)
   - `Frontend/src/shared/store/theme.store.ts` theme state
   - `Frontend/src/shared/store/composeEmailPopup.store.ts` compose popup open/close state
+  - `Frontend/src/shared/store/feedback.store.ts` in-app feedback modal state (`isOpen`, `prefill`, `openFeedbackModal`, `closeFeedbackModal`)
   - `Frontend/src/shared/store/index.ts` barrel export for shared Zustand stores
 - Shared hooks/types:
   - `Frontend/src/shared/hooks/index.ts` barrel export for shared hooks such as `useIsMobile`, `UseDebounceQuery`, and breadcrumb reset
   - `Frontend/src/shared/types/index.ts` barrel export for shared types:
-    - `component.types.ts`: `PageHeaderProps` typed with `AccountProviders`
+    - `component.types.ts`: `PageHeaderProps` typed with `AccountProviders`, `LegalSectionItem`, `LegalPageLayoutProps`, `EmptyStateProps`, `AccountsHookState`
     - `constants.types.ts`: `VolumeChartSeries`, `DateRangeOption`, `SettingOption`
     - `pages.types.ts`: Next.js App Router async params and page props (`AccountsPageParams`, `EmailPageParams`, `FoldersPageParams`, `SettingsPageParams`, `RootLayoutProps`)
-    - `store.types.ts`: `AuthState`, `ThemeState`, `BreadcrumbItem`, `BreadcrumbStore`, `ComposeEmailPopupStore`
+    - `store.types.ts`: `AuthState`, `ThemeState`, `BreadcrumbItem`, `BreadcrumbStore`, `ComposeEmailPopupStore`, `FeedbackModalPrefill`, `FeedbackModalStore`
+    - `analytics.types.ts`: `GaEventName`, `GaEventParams`, `GtagFunction`, and global `Window.gtag` declaration
     - `sidebar.types.ts`: `NavSubItem`, `NavMainItem`, `SidebarUser`, `SidebarProject`, `SidebarTeam`, `SidebarData`, `NavMainProps`, `NavProjectsProps`, `NavTeamsProps`, `NavUserProps`
   - `Frontend/src/shared/types/filter.types.ts` filter model types and option structures
   - `Frontend/src/shared/types/settings.types.ts` shared profile/settings response types
@@ -492,6 +512,7 @@ All 9 backend feature modules adhere to the standardized categorized subdirector
 - Analytics: `Frontend/src/shared/api/endpoints.ts`
 - Auth: `Frontend/src/shared/api/endpoints.ts`
 - Emails: `Frontend/src/shared/api/endpoints.ts`
+- Feedback: `Frontend/src/shared/api/endpoints.ts` (`FEEDBACK_API_ENDPOINTS.SUBMIT`)
 - Folders: `Frontend/src/shared/api/endpoints.ts`
 - Inbox search/list actions: `Frontend/src/shared/api/endpoints.ts`
 - Settings: `Frontend/src/shared/api/endpoints.ts` (`SETTINGS_API_ENDPOINTS.USER_SETTINGS`, `SETTINGS_API_ENDPOINTS.USER_AI_SETTINGS`)

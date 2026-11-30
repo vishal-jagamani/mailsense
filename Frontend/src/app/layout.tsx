@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 
 import { APP_BASE_URL } from '@config/config';
+import { GoogleAnalytics } from '@shared/analytics';
 import { LAYOUT_METADATA } from '@shared/constants';
 import { RootLayoutProps } from '@shared/types';
 import { Providers } from '../shared/providers';
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         <html lang="en" suppressHydrationWarning>
             <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
                 <Providers>{children}</Providers>
+                <GoogleAnalytics />
             </body>
         </html>
     );

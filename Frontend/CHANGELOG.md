@@ -9,6 +9,27 @@ and this frontend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- **In-App Feedback Modal & Multi-Entry Triggers (`Frontend/src/features/feedback/`):**
+    - Added `FeedbackModalPrefill` & `FeedbackModalStore` (`shared/types/store.types.ts`), `useFeedbackStore` (`shared/store/feedback.store.ts`), and `FEEDBACK_API_ENDPOINTS.SUBMIT` (`shared/api/endpoints.ts`).
+    - Implemented boundary error-handled `submitFeedbackRequest` (`feedback.api.ts`), React Query `useSubmitFeedbackMutation` (`feedback.mutations.ts`), `FEEDBACK_CATEGORY_OPTIONS` / `FEEDBACK_LIMITS` (`feedback.constants.ts`), `validateFeedbackForm` (`feedback.utils.ts`), and accessible `FeedbackModal.tsx` & `FeedbackForm.tsx` with automatic page/app-version/`traceId` diagnostics plus `mailto:${SUPPORT_EMAIL}` and GitHub Issues fallback links.
+    - Mounted `<FeedbackModal />` globally inside `Frontend/src/shared/providers/index.tsx` and wired launch triggers into `NavUser` (`About & Privacy` + `Feedback & Support`), `AboutFooter.tsx` (`Send Feedback / Report Bug`), and `ErrorFallback.tsx` (`Report Issue` prefilling `BUG_REPORT` and `traceId`).
+- **Privacy-First Google Analytics 4 Integration (`Frontend/src/shared/analytics/`):**
+    - Added `GA_MEASUREMENT_ID`, `SUPPORT_EMAIL`, and `GITHUB_REPO_URL` configuration constants (`Frontend/src/config/config.ts`), strict non-PII `GaEventName` / `GaEventParams` / `GtagFunction` & global `Window.gtag` contracts (`shared/types/analytics.types.ts`), `ga.utils.ts` (`trackGaEvent`, `trackGaPageView`), and conditional `<GoogleAnalytics />` script/pageview component (`GoogleAnalytics.tsx`, mounted in `Frontend/src/app/layout.tsx`) enforcing regex ID validation (`/^G-[A-Z0-9]+$/i`), duplicate initial-mount pageview suppression (`hasMountedRef`), `anonymize_ip: true`, and disabled Google Signals/ad personalization.
+    - Instrumented privacy-safe `trackGaEvent` calls in `LoginCard.tsx` (`login_initiated`), `useConnectAccount.ts` (`account_connected`), `ai.queries.ts` (`ai_feature_used`), `feedback.mutations.ts` (`feedback_submitted`), and `ErrorBoundary.tsx` (`client_error_captured`).
+
+- **Shared Onboarding Empty State & Multi-Feature Adoption:**
+    - Added reusable `Frontend/src/shared/components/EmptyState.tsx` (`EmptyStateProps`) and shared `AccountsHookState` in `Frontend/src/shared/types/component.types.ts`, replacing `features/analytics/components/dashboard-empty-state/index.tsx`.
+    - Integrated connected-account empty-state rendering across `features/analytics/pages/index.tsx`, `features/drafts/` (`useDraftsPage.ts`, `pages/index.tsx`, `types/index.ts`), `features/folders/` (`useFoldersPage.ts`, `pages/index.tsx`), and `features/inbox/` (`use-inbox-page/index.ts`, `useInboxPageData.ts`, `pages/index.tsx`, `email-hooks.types.ts`).
+- **Modular Settings About Architecture & UI Refinements:**
+    - Decomposed `Frontend/src/features/settings/pages/about/index.tsx` into `AboutHeader.tsx`, `AboutBody.tsx`, and `AboutFooter.tsx` (`features/settings/components/about/`), backed by centralized `SETTINGS_ABOUT_LABELS` (`shared/constants/messages.ts`) and `APP_VERSION` / `GITHUB_REPO_URL` (`Frontend/src/config/config.ts`).
+    - Updated `LoginCard.tsx` responsive card sizing (`w-full max-w-md`) cleanly around legal footer links.
+- **Public Legal Routes & Consent UI:**
+    - Added publicly accessible Next.js App Router pages `Frontend/src/app/privacy/page.tsx` and `Frontend/src/app/terms/page.tsx` backed by shared `LegalDocumentLayout` (`Frontend/src/shared/components/legal/LegalDocumentLayout.tsx`), centralized legal sections (`Frontend/src/shared/constants/legal.ts`), and named props (`LegalSectionItem`, `LegalPageLayoutProps` in `Frontend/src/shared/types/component.types.ts`).
+    - Whitelisted `/privacy` and `/terms` in `Frontend/src/middleware.ts` `publicPaths`, added `ROUTES.PRIVACY`, `ROUTES.TERMS`, and `ROUTES.SETTINGS_ABOUT` in `shared/constants/routes.ts`, and added legal trust disclosures (`LEGAL_LABELS`) with `/privacy` & `/terms` links to `LoginCard.tsx`.
+- **Settings About Tab & GDPR Account Deletion Flow:**
+    - Added `Frontend/src/features/settings/pages/about/index.tsx` mounted in `Frontend/src/features/settings/pages/index.tsx` (replacing `AboutSettingsStub.tsx`) displaying application version, GitHub link, security & AI privacy guarantees, OAuth revocation guidance, and legal links.
+    - Added `SETTINGS_API_ENDPOINTS.DELETE_ME` (`endpoints.ts`), `deleteUserAccount` (`settings.api.ts`), and `useDeleteUserAccountMutation` (`settings.mutation.ts`) with full React Query cache & Zustand state cleanup and Auth0 logout redirect.
+    - Upgraded `Frontend/src/features/settings/components/profile/AccountDeletionModal.tsx` with typed `"DELETE"` confirmation input and centralized copy (`USER_ACCOUNT_DELETION_LABELS`).
 - **Root Global Error Boundary & Client Crash Bridge:**
     - Added Next.js App Router `Frontend/src/app/global-error.tsx` capturing fatal root layout errors to Sentry and backend observability storage with `traceId`.
     - Added isolated `reportClientError` Axios helper (`Frontend/src/shared/api/observability.api.ts`, re-exported via `shared/api/index.ts`) and centralized `OBSERVABILITY_API_ENDPOINTS.CLIENT_ERRORS` (`shared/api/endpoints.ts`) without Auth0 token coupling so unauthenticated/pre-login errors report reliably.

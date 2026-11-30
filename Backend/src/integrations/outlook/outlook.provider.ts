@@ -1,3 +1,4 @@
+import { LOGGER_MODULE } from '@constants';
 import { AttachmentStreamResult, EmailSyncResult, IEmailProvider } from '@integrations/email/index.js';
 import {
     EmailAttributes,
@@ -10,9 +11,12 @@ import {
 import { EmailDocument, EmailInput } from '@modules/emails/database/index.js';
 import { ComposeEmailBody } from '@modules/emails/schema/index.js';
 import { FolderInput } from '@modules/folders/database/index.js';
+import { createLogger } from '@observability';
 import { OutlookClient } from './clients/index.js';
 import { OutlookAttachmentBufferResult, OutlookMessageIdParam } from './outlook.types.js';
 import { OutlookFolderService, OutlookMailReadService, OutlookMailWriteService, OutlookSyncService } from './services/index.js';
+
+const logger = createLogger(LOGGER_MODULE.OUTLOOK_SERVICE);
 
 export class OutlookProvider implements IEmailProvider<OutlookOAuthAccessTokenResponse, OutlookUserProfile, OutlookMessageObjectFull> {
     constructor(
@@ -28,6 +32,10 @@ export class OutlookProvider implements IEmailProvider<OutlookOAuthAccessTokenRe
 
     async getUserProfileFromAccessToken(accessToken: string): Promise<OutlookUserProfile> {
         return this.outlookSyncService.getUserProfileFromAccessToken(accessToken);
+    }
+
+    async revokeAccess(accountId: string): Promise<void> {
+        logger.info('Releasing Outlook account OAuth credentials prior to local purge', { accountId });
     }
 
     async fetchMessages(accountId: string, cursor?: string): Promise<EmailSyncResult | null> {

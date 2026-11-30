@@ -1,6 +1,7 @@
 export * from './accounts';
 export * from './dashboard';
 export * from './email';
+export * from './legal';
 export * from './messages';
 export * from './monitoring.constants';
 export * from './routes';
