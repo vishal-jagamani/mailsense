@@ -48,13 +48,16 @@ export interface ComposeEmailHeaderProps {
     toEmailSearchText: string;
     setToEmailSearchText: React.Dispatch<React.SetStateAction<string>>;
     searchOtherContactsData: APIResponse<SearchOtherContactsResponse[]> | null;
+    isSearchingContacts?: boolean;
     debouncedToEmailSearchText: string;
 }
 
 export interface SearchToEmailPopupProps {
     data: SearchOtherContactsResponse[];
-    setComposeEmailBody: React.Dispatch<React.SetStateAction<ComposeEmailRequestBody>>;
-    onSelect?: () => void;
+    selectedEmails: string[];
+    highlightedIndex: number;
+    onSelectContact: (email: string) => void;
+    onHighlightChange: (index: number) => void;
 }
 
 export interface RichTextEditorProps {

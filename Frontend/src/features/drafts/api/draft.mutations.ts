@@ -9,8 +9,11 @@ export const useSaveDraftMutation = (): UseMutationResult<DraftAttributes, Error
     const queryClient = useQueryClient();
     return useMutation<DraftAttributes, Error, SaveDraftRequestBody>({
         mutationFn: (payload) => saveDraft(payload),
-        onSuccess: () => {
+        onSuccess: (savedDraft) => {
             queryClient.invalidateQueries({ queryKey: DRAFT_QUERY_KEYS.list() });
+            if (savedDraft?._id) {
+                queryClient.invalidateQueries({ queryKey: DRAFT_QUERY_KEYS.detail(savedDraft._id) });
+            }
         },
     });
 };

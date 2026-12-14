@@ -26,7 +26,7 @@ export const useComposeEmail = () => {
     const [isUploadingAttachment, setIsUploadingAttachment] = useState<boolean>(false);
 
     const { data: accounts } = useGetAccountsQuery(user?.id ?? '');
-    const { mutate: searchOtherContacts, data: searchOtherContactsData } = useSearchOtherContactsMutation();
+    const { mutate: searchOtherContacts, data: searchOtherContactsData, isPending: isSearchingContacts } = useSearchOtherContactsMutation();
 
     useEffect(() => {
         const q = debouncedToEmailSearchText?.trim() ?? '';
@@ -42,6 +42,7 @@ export const useComposeEmail = () => {
         closeCompose,
         composeEmailBody,
         setComposeEmailBody,
+        stagedAttachments,
         setStagedAttachments,
         setToEmailSearchText,
     });
@@ -71,7 +72,7 @@ export const useComposeEmail = () => {
 
     return {
         accounts: { data: accounts },
-        searchOtherContacts: { data: searchOtherContactsData },
+        searchOtherContacts: { data: searchOtherContactsData, isLoading: isSearchingContacts },
         composeEmail: { isLoading: composeEmailLoading || isDraftLoading },
         action: { handleClose, handleDiscardDraft, sendEmail, handleFileUpload, handleRemoveStagedAttachment },
         states: {

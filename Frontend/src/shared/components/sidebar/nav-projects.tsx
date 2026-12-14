@@ -3,10 +3,18 @@
 import { useRouter } from 'next/navigation';
 
 import { NavProjectsProps } from '@shared/types';
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@shared/ui/sidebar';
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@shared/ui/sidebar';
 
 export function NavProjects({ projects }: NavProjectsProps) {
     const router = useRouter();
+    const { isMobile, setOpenMobile } = useSidebar();
+
+    const handleNavigate = (url: string) => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+        router.push(url);
+    };
 
     return (
         <SidebarGroup className="group-data-[collapsible=icon]:hidden">
@@ -16,7 +24,7 @@ export function NavProjects({ projects }: NavProjectsProps) {
                     <SidebarMenuItem key={item.name}>
                         <SidebarMenuButton asChild>
                             <button
-                                onClick={() => router.push(item.url)}
+                                onClick={() => handleNavigate(item.url)}
                                 className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full text-left"
                             >
                                 <item.icon />

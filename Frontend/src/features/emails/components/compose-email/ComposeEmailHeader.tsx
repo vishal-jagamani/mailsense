@@ -1,13 +1,14 @@
 'use client';
 
+import { X } from 'lucide-react';
 import React from 'react';
 
+import { useComposeEmailHeader } from '@features/emails/hooks';
 import { ComposeEmailHeaderProps } from '@features/emails/types';
 import { useIsMobile } from '@shared/hooks';
 import { Badge } from '@shared/ui/badge';
 import { Input } from '@shared/ui/input';
 import { Separator } from '@shared/ui/separator';
-import { X } from 'lucide-react';
 import SearchToEmailPopup from './SearchToEmailPopup';
 
 const ComposeEmailHeader: React.FC<ComposeEmailHeaderProps> = ({
@@ -16,11 +17,28 @@ const ComposeEmailHeader: React.FC<ComposeEmailHeaderProps> = ({
     isToFocused,
     setIsToFocused,
     searchOtherContactsData,
+    isSearchingContacts,
     toEmailSearchText,
     setToEmailSearchText,
     debouncedToEmailSearchText,
 }) => {
     const isMobile = useIsMobile();
+
+    const {
+        states: { dropdownContacts, safeHighlightedIndex },
+        setters: { setHighlightedIndex },
+        actions: { handleSelectContact, handleToKeyDown },
+    } = useComposeEmailHeader({
+        selectedEmails: composeEmailBody.to,
+        toEmailSearchText,
+        isToFocused,
+        setIsToFocused,
+        debouncedToEmailSearchText,
+        setComposeEmailBody,
+        setToEmailSearchText,
+        searchOtherContactsData,
+        isSearchingContacts,
+    });
 
     return (
         <div className="flex flex-col">
@@ -56,29 +74,24 @@ const ComposeEmailHeader: React.FC<ComposeEmailHeaderProps> = ({
                     onBlur={() => setIsToFocused(false)}
                     onChange={(e) => {
                         setToEmailSearchText(e.target.value);
+                        setHighlightedIndex(0);
                     }}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            const val = toEmailSearchText.trim();
-                            if (val && !composeEmailBody.to.includes(val)) {
-                                setComposeEmailBody((prev) => ({ ...prev, to: [...prev.to, val] }));
-                                setToEmailSearchText('');
-                            }
-                        }
-                    }}
+                    onKeyDown={handleToKeyDown}
                 />
                 <SearchToEmailPopup
-                    data={isToFocused && (debouncedToEmailSearchText?.trim().length ?? 0) > 2 ? (searchOtherContactsData?.data ?? []) : []}
-                    setComposeEmailBody={setComposeEmailBody}
-                    onSelect={() => setToEmailSearchText('')}
+                    data={dropdownContacts}
+                    selectedEmails={composeEmailBody.to}
+                    highlightedIndex={safeHighlightedIndex}
+                    onSelectContact={handleSelectContact}
+                    onHighlightChange={setHighlightedIndex}
                 />
             </div>
             <Separator className="bg-sidebar h-2" />
             <Input
                 className={`${isMobile ? 'text-xs' : 'text-sm'} focus-visible:bg-sidebar rounded-none border-none focus-visible:ring-0`}
                 placeholder="Subject"
-                onChange={(e) => setComposeEmailBody({ ...composeEmailBody, subject: e.target.value })}
+                value={composeEmailBody.subject || ''}
+                onChange={(e) => setComposeEmailBody((prev) => ({ ...prev, subject: e.target.value }))}
             />
         </div>
     );

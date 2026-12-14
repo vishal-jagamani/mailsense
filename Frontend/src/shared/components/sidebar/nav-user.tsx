@@ -21,10 +21,17 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@shared/ui/sidebar';
 
 export function NavUser({ user }: NavUserProps) {
-    const { isMobile } = useSidebar();
+    const { isMobile, setOpenMobile } = useSidebar();
     const { theme, setTheme } = useTheme();
     const router = useRouter();
     const openFeedbackModal = useFeedbackStore((state) => state.openFeedbackModal);
+
+    const handleNavigate = (url: string) => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+        router.push(url);
+    };
 
     const initials = (name: string): string => {
         const trimmed = name.trim();
@@ -81,21 +88,29 @@ export function NavUser({ user }: NavUserProps) {
                                 {theme === 'dark' ? <Sun /> : <Moon />}
                                 Toggle Theme
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => router.push(ROUTES.SETTINGS)} className="cursor-pointer">
+                            <DropdownMenuItem onClick={() => handleNavigate(ROUTES.SETTINGS)} className="cursor-pointer">
                                 <Settings />
                                 Settings
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => router.push(ROUTES.SETTINGS_ABOUT)} className="cursor-pointer">
+                            <DropdownMenuItem onClick={() => handleNavigate(ROUTES.SETTINGS_ABOUT)} className="cursor-pointer">
                                 <Info />
                                 About &amp; Privacy
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openFeedbackModal()} className="cursor-pointer">
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    if (isMobile) {
+                                        setOpenMobile(false);
+                                    }
+                                    openFeedbackModal();
+                                }}
+                                className="cursor-pointer"
+                            >
                                 <MessageSquare />
                                 Feedback &amp; Support
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => router.push(AUTH0_URLS.LOGOUT)} className="cursor-pointer">
+                        <DropdownMenuItem onClick={() => handleNavigate(AUTH0_URLS.LOGOUT)} className="cursor-pointer">
                             <LogOut />
                             Log out
                         </DropdownMenuItem>

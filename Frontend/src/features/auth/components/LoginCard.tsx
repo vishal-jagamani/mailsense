@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shar
 
 const LoginCard: React.FC = () => {
     return (
-        <Card className="z-1 min-h-48 w-full max-w-md justify-around rounded-2xl border-0">
+        <Card className="z-1 mx-4 min-h-48 w-full max-w-md justify-around rounded-2xl border-0">
             <CardHeader>
                 <CardTitle>{LEGAL_LABELS.LOGIN_CARD.TITLE}</CardTitle>
                 <CardDescription>{LEGAL_LABELS.LOGIN_CARD.DESCRIPTION}</CardDescription>

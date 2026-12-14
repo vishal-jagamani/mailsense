@@ -1,4 +1,4 @@
-import { ComposeEmailRequestBody, DraftListDTO } from '@mailsense/types';
+import { ComposeEmailRequestBody, DraftListDTO, UploadAttachmentResponse } from '@mailsense/types';
 import { AccountsHookState } from '@shared/types';
 
 // Component Props Types
@@ -35,6 +35,7 @@ export interface DraftListTableBodyProps {
 // Hooks Types
 export interface UseAutoSaveDraftParams {
     composeBody: ComposeEmailRequestBody;
+    stagedAttachments?: UploadAttachmentResponse['attachment'][];
     isOpen: boolean;
     activeDraftId?: string;
     onDraftSaved?: (draftId: string) => void;
