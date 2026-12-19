@@ -12,9 +12,9 @@ export const useSummarizeThreadQuery = (emailId: string, options?: Partial<UseQu
             trackGaEvent('ai_feature_used', { feature: 'summary' });
             return data;
         },
-        enabled: Boolean(emailId),
         staleTime: 5 * 60 * 1000, // Cache for 5 minutes
         ...options,
+        enabled: Boolean(emailId) && (options?.enabled ?? false),
     });
 };
 

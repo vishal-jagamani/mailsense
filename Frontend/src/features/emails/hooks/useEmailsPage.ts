@@ -44,10 +44,10 @@ export const useEmailsPage = (accountId: string, emailId: string): UseEmailsPage
     }, [emailData, accountData, hasMarkedAsRead]);
 
     useEffect(() => {
-        if (unreadEmailSuccess && isManualUnreadOperation) {
-            router.push(`${HOME_ROUTES.UNIFIED_INBOX}?page=${page}`);
+        if (isManualUnreadOperation) {
+            router.push(page ? `${HOME_ROUTES.UNIFIED_INBOX}?page=${page}` : HOME_ROUTES.UNIFIED_INBOX);
         }
-    }, [emailData, unreadEmailSuccess, isManualUnreadOperation, page, router]);
+    }, [isManualUnreadOperation, page, router]);
 
     return {
         account: { data: accountData, isLoadingAccount },

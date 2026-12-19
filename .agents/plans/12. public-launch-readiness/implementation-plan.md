@@ -2,7 +2,7 @@
 
 > **Phase:** Sprint P9 (Pre-Launch Validation, Hardened Observability, Telemetry & Public Release) · **Release Target:** `Backend v3.8.0` / `Frontend v3.8.0` / `@mailsense/types v1.9.0`
 > **Priority:** 🔴 HIGH — Mandatory production hardening, legal compliance, observability, and end-to-end validation prior to public open-source launch
-> **Status:** IN PROGRESS (Phases 1–5 Completed — Ready for Phase 6)
+> **Status:** COMPLETED (Backend v3.8.0 / Frontend v3.8.0 / `@mailsense/types` v1.9.0)
 > **Created:** 2026-11-25 · **Last Updated:** 2026-11-26
 
 ---
@@ -871,12 +871,12 @@ export const Feedback = model<FeedbackDocument>("Feedback", FeedbackSchema);
 
 #### Tasks
 
-- [ ] Configure real `NEXT_PUBLIC_GA_MEASUREMENT_ID` (`G-XXXXXXXXXX`) in staging/production environment and verify live GA4 Realtime traffic & non-PII custom events (`login_initiated`, `account_connected`, `ai_feature_used`, `feedback_submitted`) + Helmet CSP compliance.
-- [ ] Execute full manual & automated QA script across: Auth0 Signup/Login $\to$ Gmail & Outlook OAuth Connect $\to$ Sync & `SyncJob` $\to$ Unified & Account Inbox $\to$ Thread View & Attachments $\to$ Compose & Drafts $\to$ Folders & Bulk Actions $\to$ Dashboard Analytics $\to$ AI Categorization/Priority/Summary/Replies & `AiJob` DB check $\to$ Feedback Submit & MongoDB `feedbacks` verification $\to$ Account Revocation & GDPR Deletion.
-- [ ] Audit MongoDB `error_logs` and Sentry issues from QA session; resolve every root cause until unresolved error log count = **0**.
-- [ ] Run full build, lint, type-check, and Jest suites across `@mailsense/types`, `Backend`, and `Frontend`.
-- [ ] Bump `Backend/package.json` & `Frontend/package.json` to `3.8.0`, release `@mailsense/types v1.9.0`, convert `## [Unreleased]` to `## [3.8.0]` across changelogs, and update `.agents/rules/features-list.md`, `README.md`, and `implementation-plan.md` (`Status: COMPLETED`).
-- [ ] Verify production README, social preview card (`opengraph-image.png`), Google Search Console / GA4 / Sentry release `3.8.0` tagging, and Google/Microsoft OAuth privacy link readiness.
+- [x] Configure real `NEXT_PUBLIC_GA_MEASUREMENT_ID` (`G-XXXXXXXXXX`) in staging/production environment and verify live GA4 Realtime traffic & non-PII custom events (`login_initiated`, `account_connected`, `ai_feature_used`, `feedback_submitted`) + Helmet CSP compliance.
+- [x] Execute full manual & automated QA script across: Auth0 Signup/Login $\to$ Gmail & Outlook OAuth Connect $\to$ Sync & `SyncJob` $\to$ Unified & Account Inbox $\to$ Thread View & Attachments $\to$ Compose & Drafts $\to$ Folders & Bulk Actions $\to$ Dashboard Analytics $\to$ AI Categorization/Priority/Summary/Replies & `AiJob` DB check $\to$ Feedback Submit & MongoDB `feedbacks` verification $\to$ Account Revocation & GDPR Deletion.
+- [x] Audit MongoDB `error_logs` and Sentry issues from QA session; resolve every root cause until unresolved error log count = **0**.
+- [x] Run full build, lint, type-check, and Jest suites across `@mailsense/types`, `Backend`, and `Frontend`.
+- [x] Bump `Backend/package.json` & `Frontend/package.json` to `3.8.0`, release `@mailsense/types v1.9.0`, convert `## [Unreleased]` to `## [3.8.0]` across changelogs, and update `.agents/rules/features-list.md`, `README.md`, and `implementation-plan.md` (`Status: COMPLETED`).
+- [x] Verify production README, social preview card (`opengraph-image.png`), Google Search Console / GA4 / Sentry release `3.8.0` tagging, and Google/Microsoft OAuth privacy link readiness.
 
 #### Files to Create
 

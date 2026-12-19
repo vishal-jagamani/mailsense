@@ -19,6 +19,7 @@ import { useIsMobile } from '@shared/hooks';
 import { AccountsPageProps } from '@shared/types';
 import { Button } from '@shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip';
+import EmptyState from '@shared/components/EmptyState';
 
 const AccountInboxPage: React.FC<AccountsPageProps> = ({ account }) => {
     const isMobile = useIsMobile();
@@ -63,24 +64,32 @@ const AccountInboxPage: React.FC<AccountsPageProps> = ({ account }) => {
                             </TooltipContent>
                         </Tooltip>
                     </div>
-                    <div className={`flex w-full flex-col ${isMobile ? 'h-[calc(100vh-200px)]' : 'h-[calc(100vh-150px)]'}`}>
-                        <EmailListTable
-                            data={emailsData?.data || []}
-                            page={page}
-                            selectedEmails={selectedEmails}
-                            focusedIndex={focusedIndex}
-                            onEmailSelect={handleEmailSelect}
-                            onDeleteSuccess={fetchEmailsData}
-                            onDeleteRequest={(email) => setEmailsToDelete([email._id])}
-                        />
-                    </div>
-                    <PaginationComponent
-                        total={emailsData?.total || 0}
-                        currentPage={page}
-                        onPageChange={setPage}
-                        onPageSizeChange={handlePageSizeChange}
-                        pageSize={pageSize}
-                    />
+                    {emailsData?.data?.length ? (
+                        <>
+                            <div className={`flex w-full flex-col ${isMobile ? 'h-[calc(100vh-200px)]' : 'h-[calc(100vh-170px)]'}`}>
+                                <EmailListTable
+                                    data={emailsData?.data || []}
+                                    page={page}
+                                    selectedEmails={selectedEmails}
+                                    focusedIndex={focusedIndex}
+                                    onEmailSelect={handleEmailSelect}
+                                    onDeleteSuccess={fetchEmailsData}
+                                    onDeleteRequest={(email) => setEmailsToDelete([email._id])}
+                                />
+                            </div>
+                            <PaginationComponent
+                                total={emailsData?.total || 0}
+                                currentPage={page}
+                                onPageChange={setPage}
+                                onPageSizeChange={handlePageSizeChange}
+                                pageSize={pageSize}
+                            />
+                        </>
+                    ) : (
+                        <div className={`flex w-full flex-col ${isMobile ? 'h-[calc(100vh-200px)]' : 'h-[calc(100vh-150px)]'}`}>
+                            <EmptyState title="No Emails Found" description="No emails found in your inbox." />
+                        </div>
+                    )}
                 </div>
             </div>
             <KeyboardShortcutsModal isOpen={isShortcutsModalOpen} onClose={() => setIsShortcutsModalOpen(false)} />

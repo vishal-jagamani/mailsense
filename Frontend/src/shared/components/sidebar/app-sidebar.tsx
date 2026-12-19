@@ -34,10 +34,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     const sidebarData = useMemo(() => {
         if (accounts && Array.isArray(accounts)) {
-            const inboxItems = accounts.map((acc) => ({
-                title: acc.emailAddress,
-                url: HOME_ROUTES.ACCOUNT_INBOX(acc._id),
-            }));
+            const inboxItems = accounts
+                .filter((acc) => acc.active)
+                .map((acc) => ({
+                    title: acc.emailAddress,
+                    url: HOME_ROUTES.ACCOUNT_INBOX(acc._id),
+                }));
             const updatedNavMain = SIDEBAR_DATA.navMain.map((item) => {
                 if (item.title === 'Inbox') {
                     return { ...item, items: inboxItems };

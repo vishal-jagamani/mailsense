@@ -32,7 +32,13 @@ export class App {
         this.expressApp.use(requestLoggerMiddleware);
 
         // 4. Enable cors for verified origins
-        this.expressApp.use(cors({ origin: ['http://localhost:3000', MAILSENSE_BASE_URL], credentials: true }));
+        this.expressApp.use(
+            cors({
+                origin: ['http://localhost:3000', MAILSENSE_BASE_URL],
+                credentials: true,
+                exposedHeaders: ['Content-Disposition', 'Content-Type', 'Content-Length'],
+            }),
+        );
 
         // 5. Parse JSON and URL encoded request bodies
         this.expressApp.use(express.json());

@@ -25,7 +25,7 @@ const DraftsPage: React.FC = () => {
     if (!accountsDataLoading && accountsData && accountsData.length === 0) {
         return (
             <div className="h-full w-full overflow-y-auto p-4 pt-0">
-                <EmptyState description="Connect your Gmail or Outlook mailbox to start managing your drafts." />
+                <EmptyState description="Connect your Gmail or Outlook mailbox to start managing your drafts." showConnectAccountCTA={true} />
             </div>
         );
     }

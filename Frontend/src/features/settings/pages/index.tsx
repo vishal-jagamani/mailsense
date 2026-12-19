@@ -15,14 +15,22 @@ import ProfileSettings from './profile';
 
 const SettingsPage: React.FC<SettingsPageProps> = ({ setting }) => {
     const router = useRouter();
-    const isValidSetting = SETTINGS_OPTIONS.some((option) => option.name === setting);
-    const activeTab = setting && isValidSetting ? setting : 'profile';
+    const matchedOption = SETTINGS_OPTIONS.find((option) => option.name === setting);
+    const isValidSetting = Boolean(matchedOption);
+    const activeOption = matchedOption ?? SETTINGS_OPTIONS[0];
+    const activeTab = activeOption.name;
 
     useEffect(() => {
+        if (!setting || !isValidSetting) {
+            router.replace(`${ROUTES.SETTINGS}/${activeTab}`);
+        }
         useBreadcrumbStore.setState({
-            items: [{ title: 'Settings', url: ROUTES.SETTINGS }],
+            items: [
+                { title: 'Settings', url: ROUTES.SETTINGS },
+                { title: activeOption.title, url: `${ROUTES.SETTINGS}/${activeTab}` },
+            ],
         });
-    }, [activeTab]);
+    }, [setting, isValidSetting, activeTab, activeOption.title, router]);
 
     const handleTabChange = (nextTab: string): void => {
         router.push(`${ROUTES.SETTINGS}/${nextTab}`);

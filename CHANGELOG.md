@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
 ### Added
 
 - **In-App Feedback & Bug Reporting:** Added an accessible feedback modal from the sidebar user menu, Settings → About, and error recovery views so users can report bugs with diagnostic reference IDs, submit feature requests, or contact support directly via email and GitHub Issues.
@@ -21,11 +23,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- **On-Demand AI Thread Summaries:** Updated conversation summary cards to trigger on demand via Generate/Regenerate controls instead of automatically running on every email view.
 - **Search Engine & Social Sharing Readiness:** Added public page metadata, search engine indexing rules, sitemap discovery, and OpenGraph social preview banners across application entry points.
 - **Settings Deep-Linking & Navigation Branding:** Fixed settings route deep-linking so direct tab URLs open to the requested section, introduced an initial About & Privacy overview section, and replaced placeholder navigation labels with MailSense branding.
 
 ### Fixed
 
+- **Attachment Downloads & Image Previews:** Improved cross-provider binary attachment streaming with UTF-8 filename support, portal-based image previews with keyboard `Escape` dismissal, and clearer preview/download failure handling.
+- **Draft Auto-Save & Recipients:** Preserved email attachments during automatic draft saves and refined recipient contact autocomplete in compose flows.
+- **Mailbox Filtering, Empty States & Navigation Sync:** Filtered disabled email accounts cleanly out of sidebar and inbox views, ensured `Mark as Unread` returns smoothly to the inbox list, added clear empty-state views inside empty folders and inboxes, enabled `/` to focus mailbox search consistently, and synchronized settings breadcrumbs on redirect.
 - **Error Diagnostics Consistency:** Consolidated frontend and backend error reporting paths to eliminate duplicate telemetry events and ensure smooth recovery from transient failures.
 
 ### Security

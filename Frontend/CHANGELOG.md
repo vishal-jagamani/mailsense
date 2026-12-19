@@ -7,6 +7,8 @@ and this frontend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
 ### Added
 
 - **In-App Feedback Modal & Multi-Entry Triggers (`Frontend/src/features/feedback/`):**
@@ -43,10 +45,12 @@ and this frontend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ### Changed
 
+- **Attachment Preview/Download Reliability & On-Demand AI Summary:** Upgraded `AttachmentPreview.tsx` (`createPortal`, `Escape`/backdrop close, `onError` fallback toast), `AttachmentList` `Blob` lifecycle cleanup, RFC 5987 `filename*` parsing in `utils/attachments.ts`, and dedicated param interfaces (`PreviewAttachmentState`, `DownloadAttachmentParams`, `PreviewAttachmentParams` in `email-component.types.ts`); switched `EmailAiSummaryCard.tsx` and `useSummarizeThreadQuery` (`ai.queries.ts`) to explicit on-demand generation.
+- **Compose Recipient Search, Drafts & Navigation Refinements:** Extracted `use-compose-email-header`, persisted draft attachments cleanly in `useAutoSaveDraft` and `useComposeEmailDraftActions`, filtered disabled accounts in `AppSidebar`, invalidated `EMAIL_QUERY_KEYS.all` across account enable/remove and unread mutations, fixed `useEmailMenuBarOptions` + `useEmailsPage` unread return redirect, enabled `/` search shortcut (`useEvaluateKeyPress`), canonicalized `/settings` tab redirects + breadcrumbs (`settings/pages/index.tsx`), added empty-mailbox states across `/inbox`, `/inbox/[account]`, and `/folders/[folder]`, and added `showConnectAccountCTA` gating on `EmptyState`.
 - **Client Sentry Instrumentation Migration & Release Sync (Phase 1):** Migrated `Frontend/sentry.client.config.ts` to Next.js App Router `Frontend/src/instrumentation-client.ts`, updating release tags from `'3.2.0'` to `'3.8.0'` across `instrumentation-client.ts`, `frontend.manager.ts`, and `sentry-frontend.provider.ts`.
 - **Settings Deep-Linking & Sidebar Cleanup (Phase 1):** Fixed `/settings/[setting]` tab routing in `Frontend/src/features/settings/pages/index.tsx` to honor active route params (`value={activeTab}`), and replaced placeholder `'shadcn'`/`'CN'` labels and removed commented JSX blocks in `sidebar.constants.ts` and `nav-user.tsx`.
 - **Custom Hook Boundary Hygiene (Phase 1):** Removed prohibited `try/catch` blocks in `useDashboardPage.ts`, `useDraftsPage.ts`, and `useComposeEmailAttachments.ts`; replaced `console.error` calls with `trackUserAction` in `use-email-keyboard-shortcuts/index.ts` and `PageHeader.tsx`.
-- **Workspace Contract Linking:** Configured `@mailsense/types` workspace linking (`link:../../mailsense-types`) in `Frontend/package.json`.
+- **Release & Contract Sync (`v3.8.0` / `@mailsense/types@^1.9.0`):** Bumped `mailsense` Frontend package to `3.8.0` and transitioned `@mailsense/types` in `Frontend/package.json` from local link to published npm package `^1.9.0`.
 
 ## [3.7.0] - 2026-11-24
 

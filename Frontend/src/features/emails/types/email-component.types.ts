@@ -78,9 +78,32 @@ export interface AttachmentListProps {
     attachments: EmailAttachment[];
 }
 
+export interface PreviewAttachmentState {
+    url: string;
+    filename: string;
+}
+
 export interface AttachmentPreviewProps {
     previewUrl: string | null;
+    filename?: string;
     closePreview: () => void;
+}
+
+export interface DownloadAttachmentParams {
+    emailId: string;
+    attachmentId: string;
+    filename: string;
+    mimeType: string;
+    setLoadingAttId: React.Dispatch<React.SetStateAction<string | null>>;
+}
+
+export interface PreviewAttachmentParams {
+    emailId: string;
+    attachmentId: string;
+    filename: string;
+    mimeType: string;
+    setLoadingAttId: React.Dispatch<React.SetStateAction<string | null>>;
+    setPreviewAttachment: React.Dispatch<React.SetStateAction<PreviewAttachmentState | null>>;
 }
 
 export interface AttachmentBadgeProps {

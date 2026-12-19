@@ -58,6 +58,7 @@ export interface LegalPageLayoutProps {
 export interface EmptyStateProps {
     title?: string;
     description?: string;
+    showConnectAccountCTA?: boolean;
     onConnectAccount?: () => void;
 }
 

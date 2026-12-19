@@ -7,6 +7,8 @@ and this backend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
 ### Added
 
 - **In-App User Feedback Module (`Backend/src/modules/feedback/`):**
@@ -43,6 +45,9 @@ and this backend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- **Attachment Streaming & CORS Header Hardening:** Exposed `Content-Disposition`, `Content-Type`, and `Content-Length` headers in `app.ts` CORS config; added RFC 5987 UTF-8 `filename*` encoding and finite `Content-Length` checks in `EmailQueryController.downloadAttachment`; guarded empty Gmail attachment payloads in `GmailAttachmentClient`; normalized Outlook MIME content types in `OutlookAttachmentClient`; and aligned `EmailAttachmentService.downloadAttachmentStream`.
+- **Active Account Enforcement in Mailbox Queries (`EmailQueryService`):** Filtered requested `accountId[]` strictly against active accounts (`resolveTargetAccountIds`) and short-circuited empty results for disabled accounts in `getEmails` and `getAccountEmails`.
+- **Draft Attachments & Auto-Save Timestamp (`DraftService`, `draft.schema.ts`):** Added `draftAttachmentSchema` validation and persisted `attachments` plus `lastSavedAt` updates inside `DraftService.saveDraft`.
 - **Shared Utility Extraction & GA4 CSP Allowlists:** Consolidated `escapeHtml` into `Backend/src/shared/utils/common.ts` (re-exported via `@utils`, consumed cleanly across `observability` and `feedback` constants with mock `ENCRYPTION_KEY` in isolated `@config` unit test mocks), aligned `@modules/feedback` alias in `tsconfig.json`, and extended `helmet.config.ts` CSP directives (`scriptSrc`, `imgSrc`, `connectSrc`) to permit Google Tag Manager (`*.googletagmanager.com`), Google Analytics (`*.google-analytics.com`, `*.analytics.google.com`), and `*.sentry.io`.
 - **Gemini & Noop Token Telemetry Extraction (`Backend/src/integrations/ai/`):** Extended `ai.provider.types.ts` with `GeminiStructuredGenerationResult<T>`, updated `GeminiAiProvider.generateWithSchema` to parse `response.usageMetadata` (`inputTokens`, `outputTokens`, `totalTokens`, `cachedTokens`) via `extractTokenUsage`, and updated `NoopAiProvider` to return deterministic `tokenUsage` and `modelName` telemetry.
 - **AI Worker Lifecycle & Processor Wiring (`Backend/src/workers/`):** Forwarded `tokenUsage` and `modelName` inside `aiProcessingProcessor`, and implemented `onActive`, `onCompleted` (`STATUS_MAP` mapping `SUCCESS`, `SKIPPED`, `RATE_LIMITED`, `FAILED`), and `onFailed` hooks in `AIProcessingWorker` importing strictly from `@modules/ai/database/index.js` to avoid circular route/middleware dependencies.
@@ -50,7 +55,7 @@ and this backend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - **Worker Contract & Test Alignment:** Updated `AccountService.deleteAccount` to preserve `Promise<void>` return signature, updated `sync.worker.test.ts` `mockProvider` with `revokeAccess`, and restored staged attachment tenancy enforcement in `EmailWriteService.resolveStagedAttachments`.
 - **Boundary Error Wiring & Sentry Deduplication:** Wired `observabilityService.recordAndAlertError` into `errorHandler` (`error.handler.ts`, via extracted `reportUnhandledException` helper keeping cyclomatic complexity compliant) and `BaseWorker` (`base.worker.ts`), configuring boundary loggers with `{ forwardToMonitoring: false }` to eliminate duplicate Sentry events and prevent logging recursion.
 - **Type Safety & Release Tag Hygiene (Phase 1):** Removed prohibited `: unknown` and `: never` usages in `gemini.provider.ts`, `ai-processing.processor.ts`, `AxiosApiError.ts`, `error.handler.ts`, and `observability.types.ts` via `CaughtError`, `GeminiRawApiError`, and `LoggableValue`; updated `MonitoringManager` fallback release tag to `'3.8.0'`.
-- **Workspace Contract Linking:** Configured `@mailsense/types` workspace linking (`link:../../mailsense-types`) in `Backend/package.json` synced to `v1.9.0` contracts.
+- **Release & Contract Sync (`v3.8.0` / `@mailsense/types@^1.9.0`):** Bumped `mailsense-backend` to `3.8.0` and transitioned `@mailsense/types` in `Backend/package.json` from local link to published npm package `^1.9.0`.
 
 ### Security & Removed
 

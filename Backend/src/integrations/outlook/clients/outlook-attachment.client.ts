@@ -59,15 +59,13 @@ export class OutlookAttachmentClient {
                 responseType: 'stream',
             };
             const response = await axios.request<Readable>(options);
-            const contentType = (response.headers['content-type'] as string) || 'application/octet-stream';
-            const contentLengthHeader = response.headers['content-length'];
-            const contentLength = contentLengthHeader ? Number(contentLengthHeader) : undefined;
+            const rawContentType = (response.headers['content-type'] as string) || 'application/octet-stream';
+            const contentType = rawContentType.split(';')[0].trim() || 'application/octet-stream';
 
             return {
                 stream: response.data,
                 mimeType: contentType,
                 filename: 'attachment',
-                contentLength,
             };
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : String(err);

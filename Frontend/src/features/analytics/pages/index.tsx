@@ -48,7 +48,10 @@ const DashboardPage: React.FC = () => {
 
     if (!accounts.isLoading && accounts.data.length === 0) {
         return (
-            <EmptyState description="Connect your Gmail or Outlook mailbox to automatically generate productivity analytics, email volume trends, and turnaround insights." />
+            <EmptyState
+                description="Connect your Gmail or Outlook mailbox to automatically generate productivity analytics, email volume trends, and turnaround insights."
+                showConnectAccountCTA={true}
+            />
         );
     }
 

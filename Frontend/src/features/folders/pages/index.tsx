@@ -21,11 +21,15 @@ const FoldersPage: React.FC = () => {
     } = useFoldersPage();
 
     if (!accountsDataLoading && accountsData && accountsData.length === 0) {
-        return <EmptyState description="Connect your Gmail or Outlook mailbox to start managing your folders." />;
+        return (
+            <div className="flex h-full p-4 pt-0">
+                <EmptyState description="Connect your Gmail or Outlook mailbox to start managing your folders." showConnectAccountCTA={true} />
+            </div>
+        );
     }
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 px-1">
             <APILoader show={foldersLoading} />
             <FolderHeader filter={null} onFilterChange={(filter) => setFilter(filter)} searchText={searchText} setSearchText={setSearchText} />
             <FolderBody

@@ -54,6 +54,9 @@ export class GmailAttachmentClient {
                 },
             };
             const response = await apiRequest<GmailAttachmentDataResponse>(options);
+            if (!response?.data) {
+                throw new Error('Gmail attachment returned empty data');
+            }
             const buffer = Buffer.from(response.data, 'base64url');
             const stream = Readable.from(buffer);
             return {
