@@ -25,4 +25,14 @@ export class DraftRepository {
     public static async getDraftCountByUserId(userId: string): Promise<number> {
         return await DraftModel.countDocuments({ userId });
     }
+
+    public static async deleteDraftsByAccountId(accountId: string): Promise<number> {
+        const result = await DraftModel.deleteMany({ accountId });
+        return result.deletedCount ?? 0;
+    }
+
+    public static async deleteDraftsByUserId(userId: string): Promise<number> {
+        const result = await DraftModel.deleteMany({ userId });
+        return result.deletedCount ?? 0;
+    }
 }

@@ -48,13 +48,16 @@ export interface ComposeEmailHeaderProps {
     toEmailSearchText: string;
     setToEmailSearchText: React.Dispatch<React.SetStateAction<string>>;
     searchOtherContactsData: APIResponse<SearchOtherContactsResponse[]> | null;
+    isSearchingContacts?: boolean;
     debouncedToEmailSearchText: string;
 }
 
 export interface SearchToEmailPopupProps {
     data: SearchOtherContactsResponse[];
-    setComposeEmailBody: React.Dispatch<React.SetStateAction<ComposeEmailRequestBody>>;
-    onSelect?: () => void;
+    selectedEmails: string[];
+    highlightedIndex: number;
+    onSelectContact: (email: string) => void;
+    onHighlightChange: (index: number) => void;
 }
 
 export interface RichTextEditorProps {
@@ -75,9 +78,32 @@ export interface AttachmentListProps {
     attachments: EmailAttachment[];
 }
 
+export interface PreviewAttachmentState {
+    url: string;
+    filename: string;
+}
+
 export interface AttachmentPreviewProps {
     previewUrl: string | null;
+    filename?: string;
     closePreview: () => void;
+}
+
+export interface DownloadAttachmentParams {
+    emailId: string;
+    attachmentId: string;
+    filename: string;
+    mimeType: string;
+    setLoadingAttId: React.Dispatch<React.SetStateAction<string | null>>;
+}
+
+export interface PreviewAttachmentParams {
+    emailId: string;
+    attachmentId: string;
+    filename: string;
+    mimeType: string;
+    setLoadingAttId: React.Dispatch<React.SetStateAction<string | null>>;
+    setPreviewAttachment: React.Dispatch<React.SetStateAction<PreviewAttachmentState | null>>;
 }
 
 export interface AttachmentBadgeProps {

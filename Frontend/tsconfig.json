@@ -22,6 +22,7 @@
             "@assets/*": ["./src/assets/*"],
             "@config/*": ["./src/config/*"],
             "@features/*": ["./src/features/*"],
+            "@shared/analytics": ["./src/shared/analytics/index"],
             "@shared/api": ["./src/shared/api/index"],
             "@shared/components/*": ["./src/shared/components/*"],
             "@shared/config/*": ["./src/shared/config/*"],

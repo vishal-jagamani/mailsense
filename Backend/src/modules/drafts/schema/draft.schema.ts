@@ -1,5 +1,14 @@
 import z from 'zod';
 
+const draftAttachmentSchema = z.object({
+    attachmentId: z.string(),
+    filename: z.string(),
+    mimeType: z.string(),
+    size: z.number(),
+    contentId: z.string().optional(),
+    isInline: z.boolean().default(false),
+});
+
 export const saveDraftSchema = z.object({
     draftId: z.string().optional(),
     accountId: z.string(),
@@ -9,6 +18,7 @@ export const saveDraftSchema = z.object({
     subject: z.string().optional(),
     body: z.string().optional(),
     inReplyTo: z.string().optional(),
+    attachments: z.array(draftAttachmentSchema).optional(),
 });
 
 export const draftParamSchema = z.object({

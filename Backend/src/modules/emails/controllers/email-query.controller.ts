@@ -157,10 +157,14 @@ export class EmailQueryController {
             }
 
             const attachment = await this.emailService.downloadAttachmentStream(userId, emailId, attachmentId);
+            const fallbackFilename = attachment.filename.replace(/["\\\r\n]/g, '_');
 
             res.setHeader('Content-Type', attachment.mimeType);
-            res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(attachment.filename)}"`);
-            if (attachment.contentLength) {
+            res.setHeader(
+                'Content-Disposition',
+                `attachment; filename="${fallbackFilename}"; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
+            );
+            if (typeof attachment.contentLength === 'number' && Number.isFinite(attachment.contentLength) && attachment.contentLength > 0) {
                 res.setHeader('Content-Length', attachment.contentLength);
             }
 

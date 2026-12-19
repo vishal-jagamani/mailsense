@@ -18,19 +18,28 @@ import { TeamSwitcher } from './team-switcher';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { user } = useUser();
-    const { state } = useSidebar();
+    const { state, isMobile, setOpenMobile } = useSidebar();
     const isCollapsed = state === 'collapsed';
 
     const { openCompose } = useComposeEmailPopupStore();
+
+    const handleComposeClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+        openCompose();
+    };
     const { user: currentUser } = useAuthStore();
     const { data: accounts } = useGetAccountsQuery(currentUser?.id || '', { enabled: !!currentUser?.id });
 
     const sidebarData = useMemo(() => {
         if (accounts && Array.isArray(accounts)) {
-            const inboxItems = accounts.map((acc) => ({
-                title: acc.emailAddress,
-                url: HOME_ROUTES.ACCOUNT_INBOX(acc._id),
-            }));
+            const inboxItems = accounts
+                .filter((acc) => acc.active)
+                .map((acc) => ({
+                    title: acc.emailAddress,
+                    url: HOME_ROUTES.ACCOUNT_INBOX(acc._id),
+                }));
             const updatedNavMain = SIDEBAR_DATA.navMain.map((item) => {
                 if (item.title === 'Inbox') {
                     return { ...item, items: inboxItems };
@@ -61,7 +70,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     {isCollapsed ? (
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <Button className="size-8 cursor-pointer rounded-lg p-0 font-semibold" onClick={openCompose}>
+                                <Button className="size-8 cursor-pointer rounded-lg p-0 font-semibold" onClick={handleComposeClick}>
                                     <Pencil className="size-4" strokeWidth={2} />
                                 </Button>
                             </TooltipTrigger>
@@ -70,7 +79,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             </TooltipContent>
                         </Tooltip>
                     ) : (
-                        <Button className="w-36 cursor-pointer rounded-lg p-5 text-xs font-semibold md:text-sm" onClick={openCompose}>
+                        <Button className="w-36 cursor-pointer rounded-lg p-5 text-xs font-semibold md:text-sm" onClick={handleComposeClick}>
                             <Pencil className="size-4" strokeWidth={2} />
                             Compose
                         </Button>

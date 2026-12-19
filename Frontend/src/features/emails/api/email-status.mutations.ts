@@ -71,6 +71,9 @@ export const useUnreadEmailMutation = () => {
 
             return { previousEmails };
         },
+        onSuccess: async (): Promise<void> => {
+            await queryClient.invalidateQueries({ queryKey: EMAIL_QUERY_KEYS.all });
+        },
         onError: (error: Error, variables: EmailUnreadParams, context: UnreadEmailMutationContext | undefined): void => {
             if (context?.previousEmails) {
                 queryClient.setQueryData(EMAIL_QUERY_KEYS.all, context.previousEmails);

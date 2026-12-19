@@ -15,9 +15,18 @@ import {
     SidebarMenuSub,
     SidebarMenuSubButton,
     SidebarMenuSubItem,
+    useSidebar,
 } from '@shared/ui/sidebar';
 
 export function NavMain({ items }: NavMainProps) {
+    const { isMobile, setOpenMobile } = useSidebar();
+
+    const handleMenuItemClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
     return (
         <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -28,7 +37,7 @@ export function NavMain({ items }: NavMainProps) {
                             {item.items && item.items.length > 0 ? (
                                 <>
                                     <SidebarMenuButton asChild tooltip={item.title}>
-                                        <Link href={item.url}>
+                                        <Link href={item.url} onClick={handleMenuItemClick}>
                                             {item.icon && <item.icon />}
                                             <span>{item.title}</span>
                                         </Link>
@@ -42,7 +51,7 @@ export function NavMain({ items }: NavMainProps) {
                                 </>
                             ) : (
                                 <SidebarMenuButton asChild tooltip={item.title}>
-                                    <Link href={item.url}>
+                                    <Link href={item.url} onClick={handleMenuItemClick}>
                                         {item.icon && <item.icon />}
                                         <span>{item.title}</span>
                                     </Link>
@@ -53,7 +62,7 @@ export function NavMain({ items }: NavMainProps) {
                                     {item.items?.map((subItem) => (
                                         <SidebarMenuSubItem key={subItem.title}>
                                             <SidebarMenuSubButton asChild>
-                                                <Link href={subItem.url}>
+                                                <Link href={subItem.url} onClick={handleMenuItemClick}>
                                                     <span>{subItem.title}</span>
                                                 </Link>
                                             </SidebarMenuSubButton>

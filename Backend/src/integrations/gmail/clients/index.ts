@@ -9,6 +9,7 @@ export class GmailClient {
     public static readonly fetchAccessToken = GmailAuthClient.fetchAccessToken;
     public static readonly refreshAccessToken = GmailAuthClient.refreshAccessToken;
     public static readonly getUserProfileFromAccessToken = GmailAuthClient.getUserProfileFromAccessToken;
+    public static readonly revokeToken = GmailAuthClient.revokeToken;
 
     // Gmail mail client
     public static readonly getHistory = GmailMailClient.getHistory;

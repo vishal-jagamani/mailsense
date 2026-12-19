@@ -1,6 +1,5 @@
 export * from './account-activity-grid';
 export * from './account-distribution-pie-chart';
-export * from './dashboard-empty-state';
 export * from './dashboard-header';
 export * from './dashboard-skeleton';
 export * from './email-volume-chart';

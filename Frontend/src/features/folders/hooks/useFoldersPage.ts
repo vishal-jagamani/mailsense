@@ -7,6 +7,7 @@ import { UseDebounceQuery } from '@shared/hooks';
 import { useAuthStore, useBreadcrumbStore } from '@shared/store';
 import { toast } from 'sonner';
 import { useGetAllFolders } from '../api/folder.queries';
+import { useGetAccountsQuery } from '@features/accounts/api/accounts.queries';
 
 export const useFoldersPage = () => {
     const { user } = useAuthStore();
@@ -37,6 +38,7 @@ export const useFoldersPage = () => {
         };
     }, [user?.id, pageSize, currentPage, debouncedSearchValue, filter]);
 
+    const { data: accountsData, isPending: accountsDataLoading } = useGetAccountsQuery(user?.id || '');
     const { data: foldersData, isLoading: foldersLoading, error: foldersError } = useGetAllFolders(queryOptions);
 
     useEffect(() => {
@@ -57,6 +59,7 @@ export const useFoldersPage = () => {
     };
 
     return {
+        accounts: { data: accountsData, loading: accountsDataLoading },
         folders: { data: foldersData, isLoading: foldersLoading },
         states: { pageSize, searchText, currentPage },
         setters: { setPage, setFilter, setSearchText },

@@ -1,7 +1,10 @@
 export const ROUTES = {
     GET_STARTED: '/get_started',
     SETTINGS: '/settings',
+    SETTINGS_ABOUT: '/settings/about',
     ACCOUNTS: '/accounts',
+    PRIVACY: '/privacy',
+    TERMS: '/terms',
 } as const;
 
 export const HOME_ROUTES = {

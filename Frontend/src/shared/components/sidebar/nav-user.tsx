@@ -1,11 +1,12 @@
 'use client';
 
-import { ChevronsUpDown, LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { ChevronsUpDown, Info, LogOut, MessageSquare, Moon, Settings, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 
 import { AUTH0_URLS } from '@shared/api';
 import { ROUTES } from '@shared/constants';
+import { useFeedbackStore } from '@shared/store';
 import { NavUserProps } from '@shared/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@shared/ui/avatar';
 import {
@@ -20,9 +21,25 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@shared/ui/sidebar';
 
 export function NavUser({ user }: NavUserProps) {
-    const { isMobile } = useSidebar();
+    const { isMobile, setOpenMobile } = useSidebar();
     const { theme, setTheme } = useTheme();
     const router = useRouter();
+    const openFeedbackModal = useFeedbackStore((state) => state.openFeedbackModal);
+
+    const handleNavigate = (url: string) => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+        router.push(url);
+    };
+
+    const initials = (name: string): string => {
+        const trimmed = name.trim();
+        if (!trimmed) return 'MS';
+        const parts = trimmed.split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    };
 
     return (
         <SidebarMenu>
@@ -32,7 +49,7 @@ export function NavUser({ user }: NavUserProps) {
                         <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
                             <Avatar className="h-8 w-8 rounded-lg">
                                 <AvatarImage src={user.avatar} alt={user.name} />
-                                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                                <AvatarFallback className="rounded-lg">{initials(user.name)}</AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-medium">{user.name}</span>
@@ -51,7 +68,7 @@ export function NavUser({ user }: NavUserProps) {
                             <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
                                     <AvatarImage src={user.avatar} alt={user.name} />
-                                    <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                                    <AvatarFallback className="rounded-lg">{initials(user.name)}</AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-medium">{user.name}</span>
@@ -60,24 +77,7 @@ export function NavUser({ user }: NavUserProps) {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        {/* <DropdownMenuGroup>
-                            <DropdownMenuItem>
-                                <User />
-                                Profile
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link href="/accounts" className="flex items-center gap-2">
-                                    <CircleUser />
-                                    <span>Connected Accounts</span>
-                                </Link>
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator /> */}
                         <DropdownMenuGroup>
-                            {/* <DropdownMenuItem>
-                                <Bell />
-                                Notifcations
-                            </DropdownMenuItem> */}
                             <DropdownMenuItem
                                 className="cursor-pointer"
                                 onClick={(e) => {
@@ -88,13 +88,29 @@ export function NavUser({ user }: NavUserProps) {
                                 {theme === 'dark' ? <Sun /> : <Moon />}
                                 Toggle Theme
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => router.push(ROUTES.SETTINGS)} className="cursor-pointer">
+                            <DropdownMenuItem onClick={() => handleNavigate(ROUTES.SETTINGS)} className="cursor-pointer">
                                 <Settings />
                                 Settings
                             </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleNavigate(ROUTES.SETTINGS_ABOUT)} className="cursor-pointer">
+                                <Info />
+                                About &amp; Privacy
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    if (isMobile) {
+                                        setOpenMobile(false);
+                                    }
+                                    openFeedbackModal();
+                                }}
+                                className="cursor-pointer"
+                            >
+                                <MessageSquare />
+                                Feedback &amp; Support
+                            </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => router.push(AUTH0_URLS.LOGOUT)} className="cursor-pointer">
+                        <DropdownMenuItem onClick={() => handleNavigate(AUTH0_URLS.LOGOUT)} className="cursor-pointer">
                             <LogOut />
                             Log out
                         </DropdownMenuItem>

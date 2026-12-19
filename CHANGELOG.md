@@ -7,6 +7,38 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
+### Added
+
+- **In-App Feedback & Bug Reporting:** Added an accessible feedback modal from the sidebar user menu, Settings → About, and error recovery views so users can report bugs with diagnostic reference IDs, submit feature requests, or contact support directly via email and GitHub Issues.
+- **Privacy-First Usage Analytics:** Added anonymized, privacy-safe Google Analytics measurement (without collecting email subjects, addresses, message bodies, or personal identifiers) to understand onboarding and feature adoption.
+- **Public Privacy Policy & Terms of Service:** Added publicly accessible `/privacy` and `/terms` pages detailing sign-in security, Google API Limited Use Policy & Microsoft Outlook permissions, AES-256-GCM token encryption, AI data minimization, and diagnostic disclosures, linked directly from the login card.
+- **Settings About & Privacy Overview:** Built out the Settings About tab (`/settings/about`) showcasing application version, open-source repository links, OAuth revocation controls, and quick access to Privacy Policy and Terms of Service.
+- **Unified Onboarding Empty States:** Added consistent account-connection empty-state guidance across Inbox, Drafts, Folders, and Analytics Dashboard when no email accounts are linked yet.
+- **GDPR Account Deletion & OAuth Revocation:** Implemented confirmed account deletion in Settings (`DELETE` confirmation) that revokes connected mailbox access and permanently erases all synced emails, folders, drafts, metrics, staged attachments, and user preferences; disconnecting individual mailboxes also revokes upstream OAuth access and purges associated data.
+- **AI Processing Reliability & Resource Telemetry:** Added persistent execution tracking for background and on-demand AI features to monitor latency, reliability, and token usage cleanly without affecting inbox workflows.
+- **System Reliability & Error Diagnostics:** Added persistent runtime error logging and automated administrator alert notifications so unexpected server, background worker, or client application issues are captured and resolved rapidly without interrupting active user sessions.
+- **Application Crash Recovery Boundary:** Added a root-level application error recovery boundary that catches unexpected layout crashes gracefully and displays a trace identifier for fast issue resolution.
+
+### Changed
+
+- **On-Demand AI Thread Summaries:** Updated conversation summary cards to trigger on demand via Generate/Regenerate controls instead of automatically running on every email view.
+- **Search Engine & Social Sharing Readiness:** Added public page metadata, search engine indexing rules, sitemap discovery, and OpenGraph social preview banners across application entry points.
+- **Settings Deep-Linking & Navigation Branding:** Fixed settings route deep-linking so direct tab URLs open to the requested section, introduced an initial About & Privacy overview section, and replaced placeholder navigation labels with MailSense branding.
+
+### Fixed
+
+- **Attachment Downloads & Image Previews:** Improved cross-provider binary attachment streaming with UTF-8 filename support, portal-based image previews with keyboard `Escape` dismissal, and clearer preview/download failure handling.
+- **Draft Auto-Save & Recipients:** Preserved email attachments during automatic draft saves and refined recipient contact autocomplete in compose flows.
+- **Mailbox Filtering, Empty States & Navigation Sync:** Filtered disabled email accounts cleanly out of sidebar and inbox views, ensured `Mark as Unread` returns smoothly to the inbox list, added clear empty-state views inside empty folders and inboxes, enabled `/` to focus mailbox search consistently, and synchronized settings breadcrumbs on redirect.
+- **Error Diagnostics Consistency:** Consolidated frontend and backend error reporting paths to eliminate duplicate telemetry events and ensure smooth recovery from transient failures.
+
+### Security
+
+- **Staged Attachment Access Validation:** Enforced strict user and account ownership verification when composing emails with staged attachments.
+- **Diagnostic Route Decommissioning:** Removed leftover internal test endpoints from public application routing.
+
 ## [3.7.0] - 2026-11-24
 
 ### Added

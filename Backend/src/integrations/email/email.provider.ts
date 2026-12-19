@@ -10,6 +10,7 @@ export interface IEmailProvider<TAuthToken = IEmailTAuthToken, TUserProfile = IE
     getAccessTokenFromCode(code: string): Promise<TAuthToken>;
     getUserProfileFromAccessToken(accessToken: string): Promise<TUserProfile>;
     refreshAccessToken(accountId: string): Promise<string>;
+    revokeAccess(accountId: string): Promise<void>;
 
     // Core Ingestion & Sync
     fetchMessages(accountId: string, cursor?: string): Promise<EmailSyncResult | null>;

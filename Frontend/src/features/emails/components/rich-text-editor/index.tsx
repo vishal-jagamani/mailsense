@@ -1,7 +1,7 @@
 'use client';
 
 import { EditorContent, useEditor } from '@tiptap/react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 
 import { RichTextEditorProps } from '@features/emails/types';
 import { useIsMobile } from '@shared/hooks';
@@ -15,9 +15,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     className = '',
 }) => {
     const isMobile = useIsMobile();
+    const extensions = useMemo(() => getEditorExtensions(placeholder), [placeholder]);
 
     const editor = useEditor({
-        extensions: getEditorExtensions(placeholder),
+        extensions,
         content,
         editable,
         editorProps: {
@@ -34,7 +35,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // sync external value (important for edit/reset cases)
     useEffect(() => {
         if (editor && content !== editor.getHTML()) {
-            editor.commands.setContent(content);
+            editor.commands.setContent(content, { emitUpdate: false });
         }
     }, [content, editor]);
 

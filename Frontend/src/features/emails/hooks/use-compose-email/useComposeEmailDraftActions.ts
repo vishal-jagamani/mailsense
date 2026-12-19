@@ -7,7 +7,16 @@ import { useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 
 export const useComposeEmailDraftActions = (params: UseComposeEmailDraftActions) => {
-    const { activeDraftId, isOpen, closeCompose, composeEmailBody, setComposeEmailBody, setStagedAttachments, setToEmailSearchText } = params;
+    const {
+        activeDraftId,
+        isOpen,
+        closeCompose,
+        composeEmailBody,
+        setComposeEmailBody,
+        stagedAttachments,
+        setStagedAttachments,
+        setToEmailSearchText,
+    } = params;
 
     // Auto-save debounced hook
     const {
@@ -16,6 +25,7 @@ export const useComposeEmailDraftActions = (params: UseComposeEmailDraftActions)
         lastSavedAt,
     } = useAutoSaveDraft({
         composeBody: composeEmailBody,
+        stagedAttachments,
         isOpen,
         activeDraftId,
     });
@@ -57,18 +67,16 @@ export const useComposeEmailDraftActions = (params: UseComposeEmailDraftActions)
                 body: existingDraftData.body || '',
             });
 
-            if (existingDraftData.attachments && existingDraftData.attachments.length > 0) {
-                setStagedAttachments(
-                    existingDraftData.attachments.map((att) => ({
-                        _id: att.attachmentId,
-                        attachmentId: att.attachmentId,
-                        filename: att.filename,
-                        mimeType: att.mimeType,
-                        size: att.size,
-                        createdAt: new Date(),
-                    })),
-                );
-            }
+            setStagedAttachments(
+                (existingDraftData.attachments || []).map((att) => ({
+                    _id: att.attachmentId,
+                    attachmentId: att.attachmentId,
+                    filename: att.filename,
+                    mimeType: att.mimeType,
+                    size: att.size,
+                    createdAt: new Date(),
+                })),
+            );
         }
     }, [existingDraftData, isOpen]);
 

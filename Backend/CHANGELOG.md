@@ -7,6 +7,62 @@ and this backend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
+### Added
+
+- **In-App User Feedback Module (`Backend/src/modules/feedback/`):**
+    - Added categorized `feedback` module (`constants/`, `controllers/`, `database/`, `routes/`, `schemas/`, `services/`, `types/`, `index.ts`) implementing `Feedback` Mongoose schema (`database/feedback.model.ts`, `@mailsense/types v1.9.0`), zero-`try/catch` `FeedbackRepository` (`createFeedback`, `markEmailDispatched`, `getFeedbackByUserId`), and Zod `createFeedbackSchema` (`schemas/feedback.schema.ts`).
+    - Implemented `FeedbackService` (`services/feedback.service.ts`) persisting user reports to MongoDB first before dispatching HTML-escaped notification emails (`FEEDBACK_EMAIL_TEXT`, `FEEDBACK_EMAIL_HTML`) via `MailerFactory.getMailer()`, updating `emailDispatched` on success without blocking submissions if mail delivery fails.
+    - Added `FeedbackController.submitFeedback` (`controllers/feedback.controller.ts`), authenticated `POST /api/feedback` route protected by `feedbackRateLimiter` (`5 submissions / 15m` in `rate-limit.config.ts`), `LOGGER_MODULE.FEEDBACK_*` constants (`observability.constants.ts`), and Jest unit tests (`__tests__/feedback.service.test.ts`).
+
+- **GDPR Complete User Account Wipe (`DELETE /api/users/me`):**
+    - Added `deleteUserAccountSchema` (`user.schema.ts`), `UserController.deleteCurrentUser`, `UserService.deleteUserCompletely`, and rate-limited `DELETE /api/users/me` (`authRateLimiter` in `user.routes.ts`) returning `DeleteUserAccountResponse` (`@mailsense/types v1.9.0`).
+    - Added `Auth0Api.deleteUser` and best-effort `Auth0Service.deleteUser` (`Backend/src/integrations/auth0/`) to clean up user identity profiles alongside local database deletion.
+    - Added unit test suite in `Backend/src/modules/user/__tests__/user-gdpr-deletion.test.ts` validating strict `"DELETE"` confirmation enforcement and full cascade cleanup.
+- **Upstream OAuth Token Revocation & Cascade Cleanup:**
+    - Added `OAUTH_REVOKE_URI` (`oauth.constants.ts`), extended `IEmailProvider` with `revokeAccess(accountId)`, and implemented best-effort Google OAuth token revocation in `GmailAuthClient.revokeToken` / `GmailProvider.revokeAccess` alongside audit-logged `OutlookProvider.revokeAccess`.
+    - Added pure Mongoose cascade deletion helpers (`deleteSyncJobsByAccountId`, `deleteAccountMetricsByAccountId`, `deleteFoldersByAccountId`, `deleteDraftsByAccountId`, `deleteDraftsByUserId`, `getStagedAttachmentsByAccountId`, `deleteStagedAttachmentsByAccountId`, `removeAccountFromAiExclusions`, `deleteUserSettings`, `deleteUser`, and `AiJobRepository.deleteJobsByUserId`).
+    - Updated `AccountsWriteService.initiateAccountDeletion` (importing `AiJobRepository` cleanly from `@modules/ai/database/index.js`) to stop sync schedules, revoke OAuth tokens best-effort, delete staged R2 objects, and cascade-delete emails, folders, drafts, jobs, metrics, and user AI exclusions.
+- **AI Job Telemetry & Token Usage Persistence (`Backend/src/modules/ai/database/`):**
+    - Implemented `AiJob` Mongoose model (`ai-job.model.ts`) implementing `AiProcessingJobAttributes` (`@mailsense/types v1.9.0`) with nested `AiTokenUsageSchema`, sparse unique `bullJobId`, and compound indexes on `(userId, operationType, startedAt)` and `(status, startedAt)`.
+    - Implemented pure `AiJobRepository` (`ai-job.repository.ts`) without `try/catch` blocks providing `upsertBackgroundJob`, `updateBackgroundJob`, `createOnDemandJob`, `getJobByBullId`, `getLatestJobsByUser`, and Phase 4 cascade helpers (`deleteJobsByAccountId`, `deleteJobsByUserId`), re-exported via `database/index.ts` and `modules/ai/index.ts`.
+    - Added unit test suite in `Backend/src/modules/ai/__tests__/ai-job-tracking.test.ts` verifying Gemini `usageMetadata` extraction and `AiJobRepository` persistence.
+- **Transactional Mailer Strategy (`Backend/src/integrations/mailer/`):**
+    - Implemented `ITransactionalMailer` contract (`mailer.types.ts`), `MailerFactory` singleton strategy selector (`RESEND`, `SMTP`, `NOOP`), and centralized Resend endpoint constants (`mailer.constants.ts`).
+    - Implemented `ResendMailerProvider` using shared `apiRequest` HTTP client, `SmtpMailerProvider` using `nodemailer` with timeout options, and `NoopMailerProvider` for offline/CI runs.
+    - Added `nodemailer` and `@types/nodemailer` dependencies in `Backend/package.json`.
+- **Persistent Error Logging & Throttled Email Alerting (`Backend/src/modules/observability/`):**
+    - Added categorized `observability` module (`constants/`, `controllers/`, `database/`, `routes/`, `schemas/`, `services/`, `types/`, `utils/`, `index.ts`).
+    - Implemented `ErrorLog` Mongoose model (`database/error-log.model.ts`) implementing `ErrorLogAttributes` (`@mailsense/types v1.9.0`) with deduplicated `fingerprint` unique index and 90-day TTL retention index (`expireAfterSeconds: 7776000`).
+    - Implemented pure `ErrorLogRepository` (`upsertErrorLog`, `countUnresolved`) without `try/catch` blocks.
+    - Implemented `ObservabilityService` with singleton `observabilityService`, non-PII `sanitizeContext`, SHA-256 `computeFingerprint`, HTML-escaped alert email formatting (`ALERT_EMAIL_TEXT`, `ALERT_EMAIL_HTML`), Redis alert cooldown locking (`SET alert:cooldown:<fingerprint> 1 EX <seconds> NX`) with bounded in-memory fallback map, and non-blocking DB error containment.
+    - Added public-compatible, Zod-validated `POST /api/observability/client-errors` route protected by `clientErrorRateLimiter` (`20 requests / 15m` in `rate-limit.config.ts`).
+- **Observability Configuration & Unit Tests:**
+    - Extended `env.schema.ts`, `env.config.ts`, and `app.config.ts` with `APP_VERSION`, `MAILER_CONFIG`, `ALERTING_CONFIG`, and boolean parsing for `EMAIL_ALERT_EMAIL_ENABLED`.
+    - Extended `LOGGER_MODULE` in `observability.constants.ts` with observability and mailer module tags.
+    - Added unit tests in `Backend/src/integrations/mailer/__tests__/mailer.factory.test.ts` and `Backend/src/modules/observability/__tests__/observability.service.test.ts`.
+
+### Changed
+
+- **Attachment Streaming & CORS Header Hardening:** Exposed `Content-Disposition`, `Content-Type`, and `Content-Length` headers in `app.ts` CORS config; added RFC 5987 UTF-8 `filename*` encoding and finite `Content-Length` checks in `EmailQueryController.downloadAttachment`; guarded empty Gmail attachment payloads in `GmailAttachmentClient`; normalized Outlook MIME content types in `OutlookAttachmentClient`; and aligned `EmailAttachmentService.downloadAttachmentStream`.
+- **Active Account Enforcement in Mailbox Queries (`EmailQueryService`):** Filtered requested `accountId[]` strictly against active accounts (`resolveTargetAccountIds`) and short-circuited empty results for disabled accounts in `getEmails` and `getAccountEmails`.
+- **Draft Attachments & Auto-Save Timestamp (`DraftService`, `draft.schema.ts`):** Added `draftAttachmentSchema` validation and persisted `attachments` plus `lastSavedAt` updates inside `DraftService.saveDraft`.
+- **Shared Utility Extraction & GA4 CSP Allowlists:** Consolidated `escapeHtml` into `Backend/src/shared/utils/common.ts` (re-exported via `@utils`, consumed cleanly across `observability` and `feedback` constants with mock `ENCRYPTION_KEY` in isolated `@config` unit test mocks), aligned `@modules/feedback` alias in `tsconfig.json`, and extended `helmet.config.ts` CSP directives (`scriptSrc`, `imgSrc`, `connectSrc`) to permit Google Tag Manager (`*.googletagmanager.com`), Google Analytics (`*.google-analytics.com`, `*.analytics.google.com`), and `*.sentry.io`.
+- **Gemini & Noop Token Telemetry Extraction (`Backend/src/integrations/ai/`):** Extended `ai.provider.types.ts` with `GeminiStructuredGenerationResult<T>`, updated `GeminiAiProvider.generateWithSchema` to parse `response.usageMetadata` (`inputTokens`, `outputTokens`, `totalTokens`, `cachedTokens`) via `extractTokenUsage`, and updated `NoopAiProvider` to return deterministic `tokenUsage` and `modelName` telemetry.
+- **AI Worker Lifecycle & Processor Wiring (`Backend/src/workers/`):** Forwarded `tokenUsage` and `modelName` inside `aiProcessingProcessor`, and implemented `onActive`, `onCompleted` (`STATUS_MAP` mapping `SUCCESS`, `SKIPPED`, `RATE_LIMITED`, `FAILED`), and `onFailed` hooks in `AIProcessingWorker` importing strictly from `@modules/ai/database/index.js` to avoid circular route/middleware dependencies.
+- **On-Demand AI Service Telemetry (`Backend/src/modules/ai/services/ai.service.ts`):** Updated `AIService.summarizeThread` and `AIService.getSuggestedReplies` (with dedicated types `AiJobInput`, `OnDemandAiTelemetryContext`, `OnDemandAiTelemetryParams`, `SuggestedRepliesTelemetryBundle` in `ai.types.ts`) to record `ON_DEMAND_SUMMARY` and `ON_DEMAND_SUGGESTIONS` `AiJob` documents inside a non-blocking `try / catch` telemetry boundary.
+- **Worker Contract & Test Alignment:** Updated `AccountService.deleteAccount` to preserve `Promise<void>` return signature, updated `sync.worker.test.ts` `mockProvider` with `revokeAccess`, and restored staged attachment tenancy enforcement in `EmailWriteService.resolveStagedAttachments`.
+- **Boundary Error Wiring & Sentry Deduplication:** Wired `observabilityService.recordAndAlertError` into `errorHandler` (`error.handler.ts`, via extracted `reportUnhandledException` helper keeping cyclomatic complexity compliant) and `BaseWorker` (`base.worker.ts`), configuring boundary loggers with `{ forwardToMonitoring: false }` to eliminate duplicate Sentry events and prevent logging recursion.
+- **Type Safety & Release Tag Hygiene (Phase 1):** Removed prohibited `: unknown` and `: never` usages in `gemini.provider.ts`, `ai-processing.processor.ts`, `AxiosApiError.ts`, `error.handler.ts`, and `observability.types.ts` via `CaughtError`, `GeminiRawApiError`, and `LoggableValue`; updated `MonitoringManager` fallback release tag to `'3.8.0'`.
+- **Release & Contract Sync (`v3.8.0` / `@mailsense/types@^1.9.0`):** Bumped `mailsense-backend` to `3.8.0` and transitioned `@mailsense/types` in `Backend/package.json` from local link to published npm package `^1.9.0`.
+
+### Security & Removed
+
+- **Staged Attachment IDOR Enforcement:** Restored caller `userId` and `accountId` verification in `EmailWriteService.resolveStagedAttachments`, passing `attachment-security.test.ts`.
+- **Alert Email XSS Hardening:** Added `escapeHtml` sanitization in `observability.utils.ts` for rendered fields inside `ALERT_EMAIL_HTML`.
+- **Debug Leftover Cleanup (Phase 1):** Removed `/testEndpoint` route from `app.ts` and `HEALTH_PROBES_API_ENDPOINTS` (`observability.constants.ts`), and removed dead test URL from `app.config.ts`.
+
 ## [3.7.0] - 2026-11-24
 
 ### Added

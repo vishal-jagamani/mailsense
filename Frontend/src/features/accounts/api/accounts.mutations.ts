@@ -1,5 +1,5 @@
 import { UpdateAPIResponse } from '@mailsense/types';
-import { QUERY_KEYS } from '@shared/api';
+import { EMAIL_QUERY_KEYS, QUERY_KEYS } from '@shared/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { EnableAccountPayload, UpdateAccountSettingsVariables } from '../types';
 import { connectAccount, enableAccount, removeAccount, syncAccount, updateAccountSettings } from './accounts.api';
@@ -28,6 +28,7 @@ export const useEnableAccountMutation = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ACCOUNTS] });
             queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ACCOUNT_PROVIDERS] });
+            queryClient.invalidateQueries({ queryKey: EMAIL_QUERY_KEYS.all });
         },
     });
 };
@@ -39,6 +40,7 @@ export const useRemoveAccountMutation = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ACCOUNTS] });
             queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ACCOUNT_PROVIDERS] });
+            queryClient.invalidateQueries({ queryKey: EMAIL_QUERY_KEYS.all });
         },
     });
 };

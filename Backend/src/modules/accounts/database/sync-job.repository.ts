@@ -24,4 +24,9 @@ export class SyncJobRepository {
         }
         return SyncJob.findOne({ accountId }).sort({ startedAt: -1 });
     }
+
+    public static async deleteSyncJobsByAccountId(accountId: string): Promise<number> {
+        const result = await SyncJob.deleteMany({ accountId });
+        return result.deletedCount ?? 0;
+    }
 }

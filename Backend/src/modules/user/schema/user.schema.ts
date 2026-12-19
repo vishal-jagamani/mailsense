@@ -48,7 +48,13 @@ export const updateUserAiSettingsSchema = z.object({
     disabledAccountIds: z.array(z.string()).optional(),
 });
 
+export const deleteUserAccountSchema = z.object({
+    confirmationText: z.string().trim().min(1, 'Confirmation text is required'),
+    reason: z.string().trim().max(500).optional(),
+});
+
 export type UpdateUserSchema = z.infer<typeof updateUserSchema>;
 export type ChangePasswordSchema = z.infer<typeof changePasswordSchema>;
 export type UpdateUserSettingsSchema = z.infer<typeof updateUserSettingsSchema>;
 export type UpdateUserAiSettingsSchema = z.infer<typeof updateUserAiSettingsSchema>;
+export type DeleteUserAccountSchema = z.infer<typeof deleteUserAccountSchema>;

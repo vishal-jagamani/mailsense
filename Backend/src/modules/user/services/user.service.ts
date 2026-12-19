@@ -1,10 +1,12 @@
 import { AI_CONFIG } from '@config';
 import { LOGGER_MODULE } from '@constants';
-import { NotFoundError } from '@errors';
+import { BadRequestError, NotFoundError } from '@errors';
 import {
     ACCOUNT_SYNC_MODE,
     AI_PROVIDER_NAME,
     APIResponse,
+    DeleteUserAccountRequest,
+    DeleteUserAccountResponse,
     GetUserAISettingsResponse,
     UpdateAPIResponse,
     UpdateUserAISettingsPayload,
@@ -12,6 +14,10 @@ import {
     UserDetailsObject,
     UserSettings,
 } from '@mailsense/types';
+import { AccountRepository } from '@modules/accounts/database/index.js';
+import { AccountsWriteService } from '@modules/accounts/services/account-write.service.js';
+import { AiJobRepository } from '@modules/ai/database/index.js';
+import { DraftRepository } from '@modules/drafts/database/index.js';
 import { createLogger } from '@observability';
 import { Auth0Service } from 'integrations/auth0/auth0.service.js';
 import { Auth0UserDetailsResponse } from 'integrations/auth0/auth0.types.js';
@@ -24,7 +30,7 @@ const logger = createLogger(LOGGER_MODULE.USER_SERVICE);
 export class UserService {
     private auth0Service: Auth0Service;
 
-    constructor() {
+    constructor(private readonly accountsWriteService: AccountsWriteService = new AccountsWriteService()) {
         this.auth0Service = new Auth0Service();
     }
 
@@ -216,5 +222,41 @@ export class UserService {
             disabledAccountIds: payload.disabledAccountIds ?? [],
             consentGivenAt: new Date(),
         };
+    }
+
+    public async deleteUserCompletely(auth0UserId: string, payload: DeleteUserAccountRequest): Promise<DeleteUserAccountResponse> {
+        try {
+            if (payload.confirmationText.trim() !== 'DELETE') {
+                throw new BadRequestError('Account deletion requires typing exact confirmation text: DELETE');
+            }
+
+            logger.info('Initiating complete GDPR account wipe', { auth0UserId, hasReason: Boolean(payload.reason) });
+            const accounts = await AccountRepository.getAccounts({ userId: auth0UserId });
+
+            let deletedEmailsCount = 0;
+            for (const account of accounts) {
+                deletedEmailsCount += await this.accountsWriteService.deleteAccount(auth0UserId, String(account._id));
+            }
+
+            await Promise.all([
+                DraftRepository.deleteDraftsByUserId(auth0UserId),
+                AiJobRepository.deleteJobsByUserId(auth0UserId),
+                UserSettingsRepository.deleteUserSettings(auth0UserId),
+                UserRepository.deleteUser(auth0UserId),
+            ]);
+
+            await this.auth0Service.deleteUser(auth0UserId);
+
+            return {
+                status: true,
+                message: 'Your MailSense account and all connected data have been permanently deleted.',
+                deletedAccountsCount: accounts.length,
+                deletedEmailsCount,
+            };
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            logger.error(`Error in UserService.deleteUserCompletely: ${errorMessage}`, { auth0UserId, error: err });
+            throw err;
+        }
     }
 }

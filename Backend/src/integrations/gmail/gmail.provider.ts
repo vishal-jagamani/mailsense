@@ -45,6 +45,14 @@ export class GmailProvider implements IEmailProvider<GmailOAuthAccessTokenRespon
         return this.gmailAuthService.getUserProfileFromAccessToken(accessToken);
     }
 
+    async revokeAccess(accountId: string): Promise<void> {
+        const account = await AccountRepository.getAccountById(accountId);
+        if (!account?.refreshToken) {
+            return;
+        }
+        await GmailClient.revokeToken(decrypt(account.refreshToken));
+    }
+
     async fetchMessages(accountId: string, cursor?: string): Promise<EmailSyncResult | null> {
         if (cursor) {
             const historyDetails = await this.gmailMessageReadService.getMessagesAfterLastHistory(accountId, cursor);

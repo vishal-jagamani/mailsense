@@ -32,7 +32,13 @@ export class App {
         this.expressApp.use(requestLoggerMiddleware);
 
         // 4. Enable cors for verified origins
-        this.expressApp.use(cors({ origin: ['http://localhost:3000', MAILSENSE_BASE_URL], credentials: true }));
+        this.expressApp.use(
+            cors({
+                origin: ['http://localhost:3000', MAILSENSE_BASE_URL],
+                credentials: true,
+                exposedHeaders: ['Content-Disposition', 'Content-Type', 'Content-Length'],
+            }),
+        );
 
         // 5. Parse JSON and URL encoded request bodies
         this.expressApp.use(express.json());
@@ -43,10 +49,6 @@ export class App {
         // Mount health probes at both root and /api for cloud orchestrator compatibility
         this.expressApp.use(healthRoutes);
         this.expressApp.use('/api', healthRoutes);
-
-        this.expressApp.get('/testEndpoint', (_req: Request, res: Response) => {
-            res.send(`MailSense Backend Test Endpoint`);
-        });
 
         this.expressApp.use('/api', defaultApiRateLimiter, indexRoutes);
     }

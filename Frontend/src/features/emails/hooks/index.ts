@@ -6,3 +6,4 @@ export * from './useEmailListState';
 export * from './useEmailMenuBarOptions';
 export * from './useEmailPagination';
 export * from './useEmailsPage';
+export * from './use-compose-email-header';

@@ -7,6 +7,51 @@ and this frontend follows [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-19
+
+### Added
+
+- **In-App Feedback Modal & Multi-Entry Triggers (`Frontend/src/features/feedback/`):**
+    - Added `FeedbackModalPrefill` & `FeedbackModalStore` (`shared/types/store.types.ts`), `useFeedbackStore` (`shared/store/feedback.store.ts`), and `FEEDBACK_API_ENDPOINTS.SUBMIT` (`shared/api/endpoints.ts`).
+    - Implemented boundary error-handled `submitFeedbackRequest` (`feedback.api.ts`), React Query `useSubmitFeedbackMutation` (`feedback.mutations.ts`), `FEEDBACK_CATEGORY_OPTIONS` / `FEEDBACK_LIMITS` (`feedback.constants.ts`), `validateFeedbackForm` (`feedback.utils.ts`), and accessible `FeedbackModal.tsx` & `FeedbackForm.tsx` with automatic page/app-version/`traceId` diagnostics plus `mailto:${SUPPORT_EMAIL}` and GitHub Issues fallback links.
+    - Mounted `<FeedbackModal />` globally inside `Frontend/src/shared/providers/index.tsx` and wired launch triggers into `NavUser` (`About & Privacy` + `Feedback & Support`), `AboutFooter.tsx` (`Send Feedback / Report Bug`), and `ErrorFallback.tsx` (`Report Issue` prefilling `BUG_REPORT` and `traceId`).
+- **Privacy-First Google Analytics 4 Integration (`Frontend/src/shared/analytics/`):**
+    - Added `GA_MEASUREMENT_ID`, `SUPPORT_EMAIL`, and `GITHUB_REPO_URL` configuration constants (`Frontend/src/config/config.ts`), strict non-PII `GaEventName` / `GaEventParams` / `GtagFunction` & global `Window.gtag` contracts (`shared/types/analytics.types.ts`), `ga.utils.ts` (`trackGaEvent`, `trackGaPageView`), and conditional `<GoogleAnalytics />` script/pageview component (`GoogleAnalytics.tsx`, mounted in `Frontend/src/app/layout.tsx`) enforcing regex ID validation (`/^G-[A-Z0-9]+$/i`), duplicate initial-mount pageview suppression (`hasMountedRef`), `anonymize_ip: true`, and disabled Google Signals/ad personalization.
+    - Instrumented privacy-safe `trackGaEvent` calls in `LoginCard.tsx` (`login_initiated`), `useConnectAccount.ts` (`account_connected`), `ai.queries.ts` (`ai_feature_used`), `feedback.mutations.ts` (`feedback_submitted`), and `ErrorBoundary.tsx` (`client_error_captured`).
+
+- **Shared Onboarding Empty State & Multi-Feature Adoption:**
+    - Added reusable `Frontend/src/shared/components/EmptyState.tsx` (`EmptyStateProps`) and shared `AccountsHookState` in `Frontend/src/shared/types/component.types.ts`, replacing `features/analytics/components/dashboard-empty-state/index.tsx`.
+    - Integrated connected-account empty-state rendering across `features/analytics/pages/index.tsx`, `features/drafts/` (`useDraftsPage.ts`, `pages/index.tsx`, `types/index.ts`), `features/folders/` (`useFoldersPage.ts`, `pages/index.tsx`), and `features/inbox/` (`use-inbox-page/index.ts`, `useInboxPageData.ts`, `pages/index.tsx`, `email-hooks.types.ts`).
+- **Modular Settings About Architecture & UI Refinements:**
+    - Decomposed `Frontend/src/features/settings/pages/about/index.tsx` into `AboutHeader.tsx`, `AboutBody.tsx`, and `AboutFooter.tsx` (`features/settings/components/about/`), backed by centralized `SETTINGS_ABOUT_LABELS` (`shared/constants/messages.ts`) and `APP_VERSION` / `GITHUB_REPO_URL` (`Frontend/src/config/config.ts`).
+    - Updated `LoginCard.tsx` responsive card sizing (`w-full max-w-md`) cleanly around legal footer links.
+- **Public Legal Routes & Consent UI:**
+    - Added publicly accessible Next.js App Router pages `Frontend/src/app/privacy/page.tsx` and `Frontend/src/app/terms/page.tsx` backed by shared `LegalDocumentLayout` (`Frontend/src/shared/components/legal/LegalDocumentLayout.tsx`), centralized legal sections (`Frontend/src/shared/constants/legal.ts`), and named props (`LegalSectionItem`, `LegalPageLayoutProps` in `Frontend/src/shared/types/component.types.ts`).
+    - Whitelisted `/privacy` and `/terms` in `Frontend/src/middleware.ts` `publicPaths`, added `ROUTES.PRIVACY`, `ROUTES.TERMS`, and `ROUTES.SETTINGS_ABOUT` in `shared/constants/routes.ts`, and added legal trust disclosures (`LEGAL_LABELS`) with `/privacy` & `/terms` links to `LoginCard.tsx`.
+- **Settings About Tab & GDPR Account Deletion Flow:**
+    - Added `Frontend/src/features/settings/pages/about/index.tsx` mounted in `Frontend/src/features/settings/pages/index.tsx` (replacing `AboutSettingsStub.tsx`) displaying application version, GitHub link, security & AI privacy guarantees, OAuth revocation guidance, and legal links.
+    - Added `SETTINGS_API_ENDPOINTS.DELETE_ME` (`endpoints.ts`), `deleteUserAccount` (`settings.api.ts`), and `useDeleteUserAccountMutation` (`settings.mutation.ts`) with full React Query cache & Zustand state cleanup and Auth0 logout redirect.
+    - Upgraded `Frontend/src/features/settings/components/profile/AccountDeletionModal.tsx` with typed `"DELETE"` confirmation input and centralized copy (`USER_ACCOUNT_DELETION_LABELS`).
+- **Root Global Error Boundary & Client Crash Bridge:**
+    - Added Next.js App Router `Frontend/src/app/global-error.tsx` capturing fatal root layout errors to Sentry and backend observability storage with `traceId`.
+    - Added isolated `reportClientError` Axios helper (`Frontend/src/shared/api/observability.api.ts`, re-exported via `shared/api/index.ts`) and centralized `OBSERVABILITY_API_ENDPOINTS.CLIENT_ERRORS` (`shared/api/endpoints.ts`) without Auth0 token coupling so unauthenticated/pre-login errors report reliably.
+    - Wired `dispatchClientErrorReport` in `Frontend/src/shared/components/ErrorBoundary.tsx` across `showBoundary`, `handleError`, and `handleRejection`.
+- **SEO, Social Preview & Robots Infrastructure (Phase 1):**
+    - Added centralized SEO metadata constants (`Frontend/src/shared/constants/seo.ts`) wired into `Frontend/src/app/layout.tsx`.
+    - Added `Frontend/src/app/robots.ts`, `Frontend/src/app/sitemap.ts`, and social preview asset `Frontend/src/app/opengraph-image.png`.
+- **Attachment Staging Client & Settings About Slot (Phase 1):**
+    - Added `Frontend/src/features/emails/api/attachment.api.ts` and `attachment.mutations.ts` separating attachment upload/delete network calls cleanly from hooks.
+    - Added `AboutSettingsStub.tsx` (`Frontend/src/features/settings/components/about/AboutSettingsStub.tsx`) and `about` tab slot in Settings.
+
+### Changed
+
+- **Attachment Preview/Download Reliability & On-Demand AI Summary:** Upgraded `AttachmentPreview.tsx` (`createPortal`, `Escape`/backdrop close, `onError` fallback toast), `AttachmentList` `Blob` lifecycle cleanup, RFC 5987 `filename*` parsing in `utils/attachments.ts`, and dedicated param interfaces (`PreviewAttachmentState`, `DownloadAttachmentParams`, `PreviewAttachmentParams` in `email-component.types.ts`); switched `EmailAiSummaryCard.tsx` and `useSummarizeThreadQuery` (`ai.queries.ts`) to explicit on-demand generation.
+- **Compose Recipient Search, Drafts & Navigation Refinements:** Extracted `use-compose-email-header`, persisted draft attachments cleanly in `useAutoSaveDraft` and `useComposeEmailDraftActions`, filtered disabled accounts in `AppSidebar`, invalidated `EMAIL_QUERY_KEYS.all` across account enable/remove and unread mutations, fixed `useEmailMenuBarOptions` + `useEmailsPage` unread return redirect, enabled `/` search shortcut (`useEvaluateKeyPress`), canonicalized `/settings` tab redirects + breadcrumbs (`settings/pages/index.tsx`), added empty-mailbox states across `/inbox`, `/inbox/[account]`, and `/folders/[folder]`, and added `showConnectAccountCTA` gating on `EmptyState`.
+- **Client Sentry Instrumentation Migration & Release Sync (Phase 1):** Migrated `Frontend/sentry.client.config.ts` to Next.js App Router `Frontend/src/instrumentation-client.ts`, updating release tags from `'3.2.0'` to `'3.8.0'` across `instrumentation-client.ts`, `frontend.manager.ts`, and `sentry-frontend.provider.ts`.
+- **Settings Deep-Linking & Sidebar Cleanup (Phase 1):** Fixed `/settings/[setting]` tab routing in `Frontend/src/features/settings/pages/index.tsx` to honor active route params (`value={activeTab}`), and replaced placeholder `'shadcn'`/`'CN'` labels and removed commented JSX blocks in `sidebar.constants.ts` and `nav-user.tsx`.
+- **Custom Hook Boundary Hygiene (Phase 1):** Removed prohibited `try/catch` blocks in `useDashboardPage.ts`, `useDraftsPage.ts`, and `useComposeEmailAttachments.ts`; replaced `console.error` calls with `trackUserAction` in `use-email-keyboard-shortcuts/index.ts` and `PageHeader.tsx`.
+- **Release & Contract Sync (`v3.8.0` / `@mailsense/types@^1.9.0`):** Bumped `mailsense` Frontend package to `3.8.0` and transitioned `@mailsense/types` in `Frontend/package.json` from local link to published npm package `^1.9.0`.
+
 ## [3.7.0] - 2026-11-24
 
 ### Added

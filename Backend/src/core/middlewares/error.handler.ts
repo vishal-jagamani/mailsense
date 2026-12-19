@@ -1,15 +1,17 @@
 import { NODE_ENV } from '@config';
-import { AppError, AxiosApiError, ErrorCode } from '@errors';
-import { monitoring } from '@monitoring';
-import { ErrorResponsePayload } from '@types';
 import { LOGGER_MODULE } from '@constants';
+import { AppError, AxiosApiError, ErrorCode } from '@errors';
+import { ERROR_LOG_SEVERITY, ERROR_LOG_SOURCE } from '@mailsense/types';
+import { ObservabilityService } from '@modules/observability/services/index.js';
+import { monitoring } from '@monitoring';
 import { createLogger } from '@observability';
+import { CaughtError, ErrorResponsePayload } from '@types';
 import { NextFunction, Request, Response } from 'express';
 
-const logger = createLogger(LOGGER_MODULE.SERVER);
+const logger = createLogger(LOGGER_MODULE.SERVER, { forwardToMonitoring: false });
 
-const normalizeAppError = (err: unknown): AppError => {
-    let appError;
+const normalizeAppError = (err: CaughtError): AppError => {
+    let appError: AppError;
     if (err instanceof AppError) {
         appError = err;
     } else if (err instanceof Error) {
@@ -33,7 +35,7 @@ const normalizeAppError = (err: unknown): AppError => {
     return appError;
 };
 
-const captureNonOperationalErrors = (appError: AppError, statusCode: number, req: Request) => {
+const captureNonOperationalErrors = (appError: AppError, statusCode: number, req: Request): void => {
     monitoring.captureException(appError, {
         traceId: appError.traceId,
         httpStatus: statusCode,
@@ -50,10 +52,36 @@ const captureNonOperationalErrors = (appError: AppError, statusCode: number, req
     });
 };
 
-export const errorHandler = (err: unknown, req: Request, res: Response, _next: NextFunction): void => {
+const reportUnhandledException = (appError: AppError, statusCode: number, req: Request): void => {
+    if (appError.isOperational && statusCode < 500) {
+        return;
+    }
+
+    captureNonOperationalErrors(appError, statusCode, req);
+    const severity = statusCode >= 500 && !appError.isOperational ? ERROR_LOG_SEVERITY.CRITICAL : ERROR_LOG_SEVERITY.ERROR;
+
+    const observabilityService = new ObservabilityService();
+
+    void observabilityService.recordAndAlertError({
+        source: ERROR_LOG_SOURCE.BACKEND_API,
+        severity,
+        module: LOGGER_MODULE.SERVER,
+        errorCode: appError.errorCode,
+        httpStatus: statusCode,
+        message: appError.message,
+        stack: appError.stack,
+        traceId: appError.traceId,
+        context: {
+            userId: req.user?.id,
+            method: req.method,
+            path: req.path,
+        },
+    });
+};
+
+export const errorHandler = (err: CaughtError, req: Request, res: Response, _next: NextFunction): void => {
     try {
         const appError = normalizeAppError(err);
-
         const statusCode = appError.httpStatus || 500;
         const isDev = NODE_ENV === 'local' || NODE_ENV === 'development';
 
@@ -64,14 +92,9 @@ export const errorHandler = (err: unknown, req: Request, res: Response, _next: N
             stack: appError.stack,
         });
 
-        // Transmit non-operational or 5xx server errors to the active monitoring provider
-        if (!appError.isOperational || statusCode >= 500) {
-            captureNonOperationalErrors(appError, statusCode, req);
-        }
+        reportUnhandledException(appError, statusCode, req);
 
         const errorPayload: ErrorResponsePayload = appError.toJSON(isDev);
-
-        // Safely extract typed original error if present in AxiosApiError during development
         if (isDev && appError instanceof AxiosApiError && appError.originalError) {
             errorPayload.error.external = appError.originalError;
         }

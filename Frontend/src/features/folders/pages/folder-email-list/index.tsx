@@ -8,6 +8,7 @@ import FolderEmailListHeader from '@features/folders/components/folder-email-lis
 import { useFolderEmailListPage } from '@features/folders/hooks';
 import EmailListTable from '@features/inbox/components/EmailListTable';
 import APILoader from '@shared/components/apiLoader';
+import EmptyState from '@shared/components/EmptyState';
 import Loader from '@shared/components/loader';
 import PaginationComponent from '@shared/components/table/Pagination';
 import { useIsMobile } from '@shared/hooks';
@@ -42,15 +43,19 @@ const FolderEmailList: React.FC<FolderEmailListProps> = ({ folderId }) => {
                     onOpenShortcutsModal={() => setIsShortcutsModalOpen(true)}
                 />
                 <div className={`flex w-full flex-col ${isMobile ? 'h-[calc(100vh-220px)]' : 'h-[calc(100vh-150px)]'}`}>
-                    <EmailListTable
-                        data={emailsData?.data || []}
-                        page={page}
-                        selectedEmails={selectedEmails}
-                        focusedIndex={focusedIndex}
-                        onEmailSelect={handleEmailSelect}
-                        onDeleteSuccess={fetchEmailsData}
-                        onDeleteRequest={(email) => setEmailsToDelete([email._id])}
-                    />
+                    {emailsData?.data?.length ? (
+                        <EmailListTable
+                            data={emailsData?.data || []}
+                            page={page}
+                            selectedEmails={selectedEmails}
+                            focusedIndex={focusedIndex}
+                            onEmailSelect={handleEmailSelect}
+                            onDeleteSuccess={fetchEmailsData}
+                            onDeleteRequest={(email) => setEmailsToDelete([email._id])}
+                        />
+                    ) : (
+                        <EmptyState title="No Emails Found" description="No emails found in this folder." />
+                    )}
                 </div>
                 <PaginationComponent
                     total={emailsData?.total || 0}
