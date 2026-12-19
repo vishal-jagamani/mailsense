@@ -1,5 +1,5 @@
 import { UnauthorizedError } from '@errors';
-import { UpdateUserAISettingsPayload, UserSettings } from '@mailsense/types';
+import { DeleteUserAccountRequest, UpdateUserAISettingsPayload, UserSettings } from '@mailsense/types';
 import { NextFunction, Request, Response } from 'express';
 import { ChangePasswordSchema, UpdateUserSchema, UpdateUserSettingsSchema } from '../schema/index.js';
 import { UserService } from '../services/index.js';
@@ -127,6 +127,19 @@ export class UserController {
             }
             const response = await this.userService.updateUserAiSettings(userId, req.body);
             res.status(200).send(response);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public deleteCurrentUser = async (req: Request<object, object, DeleteUserAccountRequest>, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const userId = req.user?.id;
+            if (!userId) {
+                throw new UnauthorizedError('User ID is required');
+            }
+            const response = await this.userService.deleteUserCompletely(userId, req.body);
+            res.status(200).json(response);
         } catch (error) {
             next(error);
         }

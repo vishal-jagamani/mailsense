@@ -75,8 +75,16 @@ export const useEmailMenuBarOptions = (emailId: string, onManualUnreadOperation?
             label: 'Mark as Unread',
             icon: MailX,
             action: () => {
-                onManualUnreadOperation?.();
-                unreadEmail({ emailIds: [emailId], unread: true });
+                unreadEmail(
+                    { emailIds: [emailId], unread: true },
+                    {
+                        onSuccess: (res) => {
+                            if (res?.status) {
+                                onManualUnreadOperation?.();
+                            }
+                        },
+                    },
+                );
             },
         },
         {

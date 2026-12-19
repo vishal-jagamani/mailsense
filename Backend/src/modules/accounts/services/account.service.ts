@@ -41,7 +41,7 @@ export class AccountsService {
     //* Account Write Methods
     //*==========================================
     async deleteAccount(userId: string, accountId: string): Promise<void> {
-        return await this.accountsWriteService.deleteAccount(userId, accountId);
+        await this.accountsWriteService.deleteAccount(userId, accountId);
     }
 
     async syncAccounts(userId: string): Promise<SyncAccountsResponse> {

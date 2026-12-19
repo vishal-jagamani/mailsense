@@ -19,3 +19,8 @@ export const OAUTH_ACCESS_TOKEN_URI = {
     GMAIL: 'https://oauth2.googleapis.com/token',
     OUTLOOK: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
 };
+
+export const OAUTH_REVOKE_URI = {
+    GMAIL: 'https://oauth2.googleapis.com/revoke',
+    OUTLOOK: '',
+} as const;

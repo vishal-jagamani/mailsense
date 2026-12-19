@@ -1,4 +1,4 @@
-import { User } from '@mailsense/types';
+import { FEEDBACK_CATEGORY, User } from '@mailsense/types';
 
 export interface AuthState {
     isAuthenticated: boolean;
@@ -32,4 +32,17 @@ export interface ComposeEmailPopupStore {
     openWithDraft: (draftId: string) => void;
     closeCompose: () => void;
     toggleCompose: (isOpen: boolean) => void;
+}
+
+export interface FeedbackModalPrefill {
+    category?: FEEDBACK_CATEGORY;
+    title?: string;
+    traceId?: string;
+}
+
+export interface FeedbackModalStore {
+    isOpen: boolean;
+    prefill: FeedbackModalPrefill | null;
+    openFeedbackModal: (prefill?: FeedbackModalPrefill) => void;
+    closeFeedbackModal: () => void;
 }

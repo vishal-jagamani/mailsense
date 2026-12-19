@@ -21,7 +21,7 @@ const FolderBody: React.FC<FolderBodyProps> = (props) => {
     } = useFolderBody();
 
     return (
-        <div className={`flex w-full flex-col gap-5 px-3 ${isMobile ? 'h-[calc(100vh-80px)]' : 'h-[calc(100vh-90px)]'}`}>
+        <div className={`flex w-full flex-col gap-5 px-3 ${isMobile ? 'h-[calc(100vh-80px)]' : 'h-[calc(100vh-100px)]'}`}>
             <APILoader show={updateFolderLoading || deleteFolderLoading} size="small" />
             {isMobile ? (
                 <FolderBodyMobile {...props} renameState={renameState} deleteFolder={deleteFolderMutation} />

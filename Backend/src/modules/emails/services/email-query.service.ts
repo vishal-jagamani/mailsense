@@ -26,10 +26,11 @@ const logger = createLogger(LOGGER_MODULE.EMAIL_SERVICE);
 
 export class EmailQueryService {
     private resolveTargetAccountIds(accounts: AccountDocument[], accountId?: string[]): string[] {
+        const activeAccountIds = new Set(accounts.map((account) => String(account._id)));
         if (accountId && accountId.length > 0) {
-            return accountId.map(String);
+            return accountId.map(String).filter((id) => activeAccountIds.has(id));
         }
-        return accounts.map((account) => String(account._id));
+        return Array.from(activeAccountIds);
     }
 
     private buildEmailSearchQuery(
@@ -92,8 +93,12 @@ export class EmailQueryService {
                 return { data: [], size: 0, page: 0, total: 0 };
             }
 
-            const { folderIds, targetFolders } = await this.getFoldersIdsForEmailsQuery(accounts, filters.folders);
             const targetAccountIds = this.resolveTargetAccountIds(accounts, filters.accountId);
+            if (!targetAccountIds.length) {
+                return { data: [], size: 0, page: 0, total: 0 };
+            }
+
+            const { folderIds, targetFolders } = await this.getFoldersIdsForEmailsQuery(accounts, filters.folders);
             const computedDateRange = filters.dateRange ? getDateRange(filters.dateRange) : undefined;
             const searchQuery = this.buildEmailSearchQuery(targetAccountIds, targetFolders, folderIds, filters, computedDateRange);
 
@@ -152,6 +157,10 @@ export class EmailQueryService {
 
             if (account.userId !== userId) {
                 throw new ForbiddenError('Unauthorized attempt to access emails');
+            }
+
+            if (!account.active) {
+                return { data: [], size: 0, page: 0, total: 0 };
             }
 
             const emails = await EmailRepository.getGroupedEmails({ accountId }, size, page, EMAIL_LIST_DB_FIELD_MAPPING.LIST.projection);

@@ -127,4 +127,26 @@ export class Auth0Api {
             throw error;
         }
     }
+
+    public async deleteUser(auth0UserId: string): Promise<void> {
+        try {
+            const accessToken = await this.fetchAccessToken();
+            const options: AxiosRequestConfig = {
+                url: `${AUTH0_APIs.getUserDetails}/${auth0UserId}`,
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${accessToken.access_token}`,
+                },
+            };
+            await apiRequest(options);
+            logger.info('Deleted user profile from Auth0 Management API', { auth0UserId });
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            logger.error(`Error in Auth0Api.deleteUser: ${errorMessage}`, { error });
+            if (axios.isAxiosError(error)) {
+                throw new AxiosApiError(error, 'Auth0');
+            }
+            throw error;
+        }
+    }
 }

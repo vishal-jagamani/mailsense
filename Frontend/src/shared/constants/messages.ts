@@ -1,4 +1,11 @@
-// src/shared/constants/messages.ts
+export const LEGAL_LABELS = {
+    LOGIN_CARD: {
+        TITLE: 'MailSense',
+        DESCRIPTION: 'Unified Inbox. Intelligent Focus',
+    },
+    TERMS: 'Open-source unified inbox. By signing in, you agree to our',
+    PRIVACY_POLICY: 'You can revoke OAuth access or delete your data anytime.',
+} as const;
 
 export const MESSAGES = {
     // Settings
@@ -97,5 +104,54 @@ export const USER_AI_SETTINGS_LABELS = {
         LABEL: 'Connected Account Controls',
         DESCRIPTION: 'Exclude specific accounts (e.g. sensitive internal or compliance mailboxes) from AI processing.',
         DISABLED_ACCOUNTS: (no: number) => `${no} account(s) excluded: Inbound emails to these accounts bypass AI ingestion completely.`,
+    },
+} as const;
+
+export const USER_ACCOUNT_DELETION_LABELS = {
+    TITLE: 'Delete Account Permanently',
+    DESCRIPTION:
+        'This permanently revokes connected Gmail/Outlook OAuth tokens and deletes all synced emails, folders, drafts, AI telemetry, and settings. This action cannot be undone.',
+} as const;
+
+export const SETTINGS_ABOUT_LABELS = {
+    // Header
+    HEADER: {
+        TITLE: 'About MailSense',
+        DESCRIPTION: 'Open-source unified inbox & AI triage workspace built for privacy, speed, and full data ownership.',
+        BUTTON_TEXT: 'Source on GitHub',
+    },
+    // Body
+    AUTHENTICATION: {
+        TITLE: 'Authentication & Encryption',
+        SUBTITLE: 'Zero plaintext credential exposure',
+        DESCRIPTION:
+            'Sessions are secured via Auth0 JWT verification. Connected Gmail and Outlook OAuth refresh tokens are encrypted at rest with AES-256-GCM and never returned by API endpoints.',
+    },
+    AI: {
+        TITLE: 'Gemini AI Data Minimization',
+        SUBTITLE: 'Opt-out anytime per account',
+        DESCRIPTION:
+            'Only sanitized plain-text excerpts are used for classification and summaries. You can pause AI globally or exclude specific accounts under',
+        LINK_TEXT: 'AI & Privacy Settings',
+    },
+    OAUTH: {
+        TITLE: 'OAuth Access & Revocation',
+        SUBTITLE: 'Google & Microsoft compliant controls',
+        DESCRIPTION1: 'Disconnecting a mailbox inside',
+        DESCRIPTION2: 'attempts upstream OAuth revocation and permanently purges synced messages, folders, jobs, metrics, and staged files.',
+        LINK_TEXT: 'Connected Accounts',
+    },
+    GDPR: {
+        TITLE: 'Full GDPR Account Wipe',
+        SUBTITLE: 'Instant cascade deletion',
+        DESCRIPTION1: 'Need a clean exit? Open',
+        DESCRIPTION2: 'to delete your account and wipe all stored data immediately.',
+        LINK_TEXT: 'Profile Settings',
+    },
+    // Footer
+    FOOTER: {
+        PRIVACY_BUTTON_TEXT: 'Read Privacy Policy',
+        TERMS_BUTTON_TEXT: 'Terms of Service',
+        FEEDBACK_BUTTON_TEXT: 'Send Feedback / Report Bug',
     },
 } as const;

@@ -31,3 +31,7 @@ export const getDateRange = (dateRange: DATE_RANGE): GetDataRangeResponse => {
             return { startDate: new Date(0), endDate };
     }
 };
+
+export const escapeHtml = (value: string): string => {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};

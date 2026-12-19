@@ -20,4 +20,13 @@ export class StagedAttachmentRepository {
     public static async deleteStagedAttachments(attachmentIds: string[]): Promise<void> {
         await StagedAttachmentModel.deleteMany({ _id: { $in: attachmentIds } });
     }
+
+    public static async getStagedAttachmentsByAccountId(accountId: string): Promise<StagedAttachmentDocument[]> {
+        return StagedAttachmentModel.find({ accountId });
+    }
+
+    public static async deleteStagedAttachmentsByAccountId(accountId: string): Promise<number> {
+        const result = await StagedAttachmentModel.deleteMany({ accountId });
+        return result.deletedCount ?? 0;
+    }
 }

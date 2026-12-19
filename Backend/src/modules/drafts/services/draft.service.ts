@@ -29,6 +29,8 @@ export class DraftService {
                 body: payload.body,
                 bodyPlain,
                 inReplyTo: payload.inReplyTo,
+                lastSavedAt: new Date(),
+                ...(payload.attachments !== undefined ? { attachments: payload.attachments } : {}),
             };
             if (payload.draftId) {
                 const draftDoc = await DraftRepository.updateDraft(userId, payload.draftId, draftInput);

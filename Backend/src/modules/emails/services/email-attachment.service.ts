@@ -63,7 +63,7 @@ export class EmailAttachmentService {
                 stream: result.stream,
                 mimeType: meta.mimeType,
                 filename: meta.filename,
-                contentLength: attachment?.size || result.contentLength,
+                contentLength: result.contentLength,
             };
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : String(err);

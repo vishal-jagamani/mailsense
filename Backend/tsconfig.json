@@ -24,8 +24,8 @@
             "@queue": ["core/queue/index.js"],
             "@security": ["core/security/index.js"],
             "@modules/*": ["modules/*"],
+            "@modules/feedback": ["modules/feedback/index.js"],
             "@integrations/*": ["integrations/*"],
-            "@routes/*": ["routes/*"],
             "@types": ["core/types/index.js"],
             "@utils": ["shared/utils/index.js"],
             "@workers": ["workers/index.js"]

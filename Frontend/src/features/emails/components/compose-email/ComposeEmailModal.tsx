@@ -15,7 +15,7 @@ const ComposeEmail: React.FC = () => {
 
     const {
         accounts: { data: accountsData },
-        searchOtherContacts: { data: searchOtherContactsData },
+        searchOtherContacts: { data: searchOtherContactsData, isLoading: isSearchingContacts },
         composeEmail: { isLoading: composeEmailLoading },
         action: { handleClose, handleDiscardDraft, sendEmail, handleFileUpload, handleRemoveStagedAttachment },
         states: {
@@ -61,12 +61,13 @@ const ComposeEmail: React.FC = () => {
                 toEmailSearchText={toEmailSearchText}
                 setToEmailSearchText={setToEmailSearchText}
                 searchOtherContactsData={searchOtherContactsData || null}
+                isSearchingContacts={isSearchingContacts}
                 debouncedToEmailSearchText={debouncedToEmailSearchText}
             />
             <div className="min-h-0 flex-1 overflow-hidden p-2 pr-0 pb-0">
                 <RichTextEditor
                     content={composeEmailBody.body || ''}
-                    onContentChange={(content) => setComposeEmailBody({ ...composeEmailBody, body: content })}
+                    onContentChange={(content) => setComposeEmailBody((prev) => ({ ...prev, body: content }))}
                     placeholder="Write your email..."
                 />
             </div>
@@ -79,7 +80,7 @@ const ComposeEmail: React.FC = () => {
                             className="bg-secondary text-secondary-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
                         >
                             <Paperclip className="text-muted-foreground size-3" />
-                            <span className="max-w-[150px] truncate">{att.filename}</span>
+                            <span className="max-w-37.5 truncate">{att.filename}</span>
                             <span className="text-muted-foreground text-[10px]">({(att.size / 1024).toFixed(1)} KB)</span>
                             <X
                                 className="hover:text-destructive size-3 cursor-pointer"

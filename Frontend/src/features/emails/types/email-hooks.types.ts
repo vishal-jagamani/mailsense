@@ -1,5 +1,6 @@
 import {
     AccountAttributes,
+    APIResponse,
     ComposeEmailRequestBody,
     EmailAttributes,
     Filter,
@@ -7,9 +8,11 @@ import {
     FolderAttributes,
     GetThreadResponse,
     PaginatedDataResponse,
+    SearchOtherContactsResponse,
     UpdateAPIResponse,
     UploadAttachmentResponse,
 } from '@mailsense/types';
+import { AccountsHookState } from '@shared/types';
 import React, { Dispatch, SetStateAction } from 'react';
 
 export interface UseEmailActionsOptions {
@@ -52,6 +55,7 @@ export interface UseEmailListStateReturn {
 }
 
 export interface UseInboxPageReturnParams {
+    accounts: AccountsHookState;
     emails: {
         data: PaginatedDataResponse<EmailAttributes> | null;
         fetchEmailsData: () => void;
@@ -133,6 +137,7 @@ export interface UseComposeEmailDraftActions {
     closeCompose: () => void;
     composeEmailBody: ComposeEmailRequestBody;
     setComposeEmailBody: React.Dispatch<React.SetStateAction<ComposeEmailRequestBody>>;
+    stagedAttachments: UploadAttachmentResponse['attachment'][];
     setStagedAttachments: React.Dispatch<React.SetStateAction<UploadAttachmentResponse['attachment'][]>>;
     setToEmailSearchText: React.Dispatch<React.SetStateAction<string>>;
 }
@@ -201,3 +206,21 @@ export interface UseFolderFilterStateReturn {
 }
 
 export type EvaluateKeyPressActionHandler = (params: UseEvaluateKeyPressParams) => void;
+
+export interface UseComposeEmailHeaderParams {
+    selectedEmails: string[];
+    toEmailSearchText: string;
+    isToFocused: boolean;
+    setIsToFocused: React.Dispatch<React.SetStateAction<boolean>>;
+    debouncedToEmailSearchText: string;
+    searchOtherContactsData?: APIResponse<SearchOtherContactsResponse[]> | null;
+    isSearchingContacts?: boolean;
+    setComposeEmailBody: React.Dispatch<React.SetStateAction<ComposeEmailRequestBody>>;
+    setToEmailSearchText: React.Dispatch<React.SetStateAction<string>>;
+}
+
+export interface UseComposeEmailHeaderReturn {
+    states: { dropdownContacts: SearchOtherContactsResponse[]; safeHighlightedIndex: number };
+    setters: { setHighlightedIndex: React.Dispatch<React.SetStateAction<number>> };
+    actions: { handleSelectContact: (email: string) => void; handleToKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void };
+}

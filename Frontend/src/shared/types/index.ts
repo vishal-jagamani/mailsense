@@ -1,3 +1,4 @@
+export * from './analytics.types';
 export * from './common.types';
 export * from './component.types';
 export * from './constants.types';

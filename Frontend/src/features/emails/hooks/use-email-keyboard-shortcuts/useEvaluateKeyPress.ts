@@ -67,6 +67,13 @@ const KEY_ACTIONS: Record<string, EvaluateKeyPressActionHandler> = {
             onOpenShortcutsModal();
         }
     },
+    '/': ({ event }) => {
+        const searchInput = document.getElementById('email-search-input');
+        if (searchInput instanceof HTMLInputElement) {
+            event.preventDefault();
+            searchInput.focus();
+        }
+    },
 };
 
 export const evaluateKeyPress = (params: UseEvaluateKeyPressParams): void => {

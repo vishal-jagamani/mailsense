@@ -1,4 +1,4 @@
-export const HEALTH_PROBES_API_ENDPOINTS = ['/health', '/health/ready', '/testEndpoint', '/api/health', '/api/health/ready'] as const;
+export const HEALTH_PROBES_API_ENDPOINTS = ['/health', '/health/ready', '/api/health', '/api/health/ready'] as const;
 
 /**
  * Standardized module identifiers for structured application logging.
@@ -52,4 +52,14 @@ export enum LOGGER_MODULE {
     GEMINI_PROVIDER = 'GeminiProvider',
     NOOP_AI_PROVIDER = 'NoopAiProvider',
     AI_PROVIDER_FACTORY = 'AiProviderFactory',
+    // Transactional Mailer & Persistent Observability
+    OBSERVABILITY_SERVICE = 'ObservabilityService',
+    OBSERVABILITY_CONTROLLER = 'ObservabilityController',
+    MAILER_FACTORY = 'MailerFactory',
+    RESEND_MAILER = 'ResendMailer',
+    SMTP_MAILER = 'SmtpMailer',
+    NOOP_MAILER = 'NoopMailer',
+    // In-App User Feedback
+    FEEDBACK_SERVICE = 'FeedbackService',
+    FEEDBACK_CONTROLLER = 'FeedbackController',
 }

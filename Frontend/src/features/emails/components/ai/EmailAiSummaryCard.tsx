@@ -10,7 +10,7 @@ import { EmailAiSummaryCardProps } from '../../types';
 
 const EmailAiSummaryCard: React.FC<EmailAiSummaryCardProps> = ({ emailId, initialSummary, className = '' }) => {
     const [isExpanded, setIsExpanded] = useState<boolean>(true);
-    const [hasRequested, setHasRequested] = useState<boolean>(Boolean(initialSummary));
+    const [hasRequested, setHasRequested] = useState<boolean>(false);
 
     const {
         data: summaryData,
@@ -18,7 +18,7 @@ const EmailAiSummaryCard: React.FC<EmailAiSummaryCardProps> = ({ emailId, initia
         refetch,
         isFetching,
     } = useSummarizeThreadQuery(emailId, {
-        enabled: hasRequested,
+        enabled: Boolean(emailId) && hasRequested,
     });
 
     const activeSummary = summaryData?.summary || initialSummary;
@@ -26,11 +26,13 @@ const EmailAiSummaryCard: React.FC<EmailAiSummaryCardProps> = ({ emailId, initia
     const actionItems = summaryData?.actionItems || [];
 
     const handleTriggerSummary = () => {
-        if (!hasRequested) {
+        setIsExpanded(true);
+        if (!hasRequested && !summaryData) {
             setHasRequested(true);
-        } else {
-            refetch();
+            return;
         }
+        setHasRequested(true);
+        refetch();
     };
 
     return (
